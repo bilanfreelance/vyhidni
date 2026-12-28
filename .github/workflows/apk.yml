@@ -21,6 +21,7 @@ jobs:
         run: |
           mkdir -p www
           cp index.html styles.css data.js app.js manifest.webmanifest icon-192.png icon-512.png og.png www/
+          [ -f osm.js ] && cp osm.js www/ || true
       - name: Capacitor Android project
         run: |
           npm init -y >/dev/null
@@ -31,7 +32,7 @@ jobs:
           sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.VIBRATE" />#' $M
           sed -i 's#<string name="app_name">.*</string>#<string name="app_name">Вихідні</string>#; s#<string name="title_activity_main">.*</string>#<string name="title_activity_main">Вихідні</string>#' android/app/src/main/res/values/strings.xml
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
-          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do n=${d%%:*}; s=${d##*:}; convert icon-512.png -resize ${s}x${s} android/app/src/main/res/mipmap-$n/ic_launcher.png; cp android/app/src/main/res/mipmap-$n/ic_launcher.png android/app/src/main/res/mipmap-$n/ic_launcher_round.png; done
+          for n in mdpi hdpi xhdpi xxhdpi xxxhdpi; do cp android-icons/$n.png android/app/src/main/res/mipmap-$n/ic_launcher.png; cp android-icons/$n.png android/app/src/main/res/mipmap-$n/ic_launcher_round.png; done
           npx cap sync android
       - name: Build APK
         working-directory: android
