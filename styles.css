@@ -776,3 +776,6 @@ html.dark .cout>div{background:#2a2a27}
 html.dark .mch{background:#1f231a}
 html.dark .okn .i{color:var(--sage)}
 @media (prefers-reduced-motion:reduce){.msg.in,.msg.typing span,#ask-mic.on{animation:none}}
+.msg.me{width:fit-content;max-width:80%}
+.askin input:focus-visible{outline:none}
+.askin:focus-within{box-shadow:0 0 0 2px var(--olive),0 8px 30px rgba(0,0,0,.12)}

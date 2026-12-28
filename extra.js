@@ -2,6 +2,7 @@
    грибні місця, нагороди, поради сезону, голосові підказки, дорога додому, офлайн-мапа. */
 'use strict';
 (function () {
+P.vol = '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>'; P.volx = '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/>';
 if (!S.spots) S.spots = []; if (!S.packed) S.packed = {}; if (!S.readyDone) S.readyDone = []; if (S.voiceOn === undefined) S.voiceOn = true;
 if (!Array.isArray(S.spots)) S.spots = []; if (!Array.isArray(S.readyDone)) S.readyDone = [];
 
@@ -466,7 +467,7 @@ renderRec = function () {
   const box = document.createElement('div'); box.className = 'navl';
   if (NAVI) {
     const tg = NAVI.targets[NAVI.ti]; const d = NAVI.last ? P2(NAVI.last, [tg.lat, tg.lon]) : null; const s = NAVI.steps[NAVI.si]; const ds = s && NAVI.last ? P2(NAVI.last, s) : null;
-    box.innerHTML = `<div class="row sp"><span class="sm"><b>До «${esc(tg.name)}»</b>${d != null ? ' · ' + kmT(d) : ''}</span><button class="ibtn press nv-m" aria-label="${S.voiceOn ? 'Вимкнути голос' : 'Увімкнути голос'}">${I(S.voiceOn ? 'mic' : 'x')}</button></div>
+    box.innerHTML = `<div class="row sp"><span class="sm"><b>До «${esc(tg.name)}»</b>${d != null ? ' · ' + kmT(d) : ''}</span><button class="ibtn press nv-m" aria-label="${S.voiceOn ? 'Вимкнути голос' : 'Увімкнути голос'}">${I(S.voiceOn ? 'vol' : 'volx')}</button></div>
       ${s && ds != null && ds < 2 ? `<p class="sm nv-s">${I('nav')} ${esc(s[2])} через ${kmT(ds)}</p>` : ''}
       <div class="grid2"><button class="btn sm ln press nv-h">${I('home')} Додому</button><button class="btn sm ln press nv-x">Завершити</button></div>`;
   } else box.innerHTML = `<button class="btn sm ln press nv-h">${I('home')} Дорога додому</button>`;
@@ -545,7 +546,7 @@ renderProfile = function () {
   box.innerHTML = `<div class="sec"><h2>Голосові підказки</h2></div>
    <div class="card stack"><div class="row sp"><span>Говорити в дорозі</span><button type="button" class="tgl press" id="p-voice" aria-pressed="${!!S.voiceOn}" aria-label="Голосові підказки"><i></i></button></div>
    <p class="sm m">${!canSpeak() ? 'Цей застосунок не має доступу до синтезу мовлення. Відкрий сайт у Chrome, там голос працює. Підказки все одно видно на екрані.' : uk ? 'Український голос знайдено в телефоні.' : 'Українського голосу в телефоні не знайшов. Його можна додати в налаштуваннях Android: Мова і введення, Синтез мовлення.'}</p>
-   ${canSpeak() ? `<button class="btn sm ln press" id="p-vtest">${I('mic')} Перевірити голос</button>` : ''}</div>
+   ${canSpeak() ? `<button class="btn sm ln press" id="p-vtest">${I('vol')} Перевірити голос</button>` : ''}</div>
    <div class="sec"><h2>Мапа без інтернету</h2></div>
    <div class="card stack" id="p-off"><p class="sm">Мапа зберігається в телефоні тільки там, де ти вже її переглядав. Щоб мати ділянку без інтернету, наблизь і прогорни її вдома. Інші місця без мережі будуть сірими.</p><p class="sm m" id="p-offn">Рахую…</p><button class="btn sm ln press" id="p-offc">${I('trash')} Очистити збережену мапу</button></div>`;
   $('#p-voice').onclick = () => { S.voiceOn = !S.voiceOn; save(); $('#p-voice').setAttribute('aria-pressed', S.voiceOn); vib(); };

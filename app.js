@@ -693,6 +693,7 @@ function renderDash() {
   loadHomeWx().then(() => { paintDashWx(); renderWx(); });
 }
 const wxKey = () => { const h = homeRef(); return h.lat.toFixed(2) + '|' + h.lon.toFixed(2); };
+let HWX_TRIED = false;
 async function loadHomeWx() {
   const k = wxKey();
   if (HWX && HWX.k === k && Date.now() - HWX.t < 30 * 60e3) return HWX;
@@ -708,7 +709,7 @@ async function loadHomeWx() {
       return HWX;
     } catch (e) {}
   }
-  return null;
+  HWX_TRIED = true; return null;
 }
 const ymdL = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 function wxDayOf(date) { if (!HWX) return null; const dd = HWX.j.daily; const i = dd.time.indexOf(ymdL(date)); if (i < 0) return null; return { code: dd.weather_code[i], tmax: dd.temperature_2m_max[i], tmin: dd.temperature_2m_min[i], pp: dd.precipitation_probability_max[i], wind: dd.wind_speed_10m_max[i], sr: (dd.sunrise[i] || '').slice(11, 16), ss: (dd.sunset[i] || '').slice(11, 16), cc: dd.cloud_cover_mean ? dd.cloud_cover_mean[i] : null }; }
@@ -734,7 +735,7 @@ function renderWx() {
   const el = $('#wxw'); if (!el) return;
   const wk = nextWeekend(); const days = [wk.sat, wk.sun];
   const w = HWX ? wxDayOf(days[wxDay]) : null;
-  if (!HWX || !w) { el.innerHTML = `<div class="wxc"><div class="wx-in"><div class="wtabs"><span class="on">Субота</span><span>Неділя</span></div><div class="wbig">…</div><p class="wd">${HWX ? 'Прогноз на ці вихідні з’явиться ближче до дати' : 'Завантажую прогноз на вихідні'}</p></div></div>`; return; }
+  if (!HWX || !w) { el.innerHTML = `<div class="wxc"><div class="wx-in"><div class="wtabs"><span class="on">Субота</span><span>Неділя</span></div><div class="wbig">…</div><p class="wd">${HWX ? 'Прогноз на ці вихідні з’явиться ближче до дати' : (HWX_TRIED ? 'Прогноз зараз недоступний. Він підтягнеться, коли буде інтернет' : 'Завантажую прогноз на вихідні')}</p></div></div>`; return; }
   const [ic, lbl] = WX_CODE(w.code); const v = rideVerdict(w);
   const stars = w.cc == null ? '—' : w.cc < 35 ? 'ясно' : w.cc < 70 ? 'хмарно' : 'закрито';
   const hob = w.pp >= 60 ? ['history', 'warm'] : w.tmax >= 22 ? ['swim', 'camp'] : (S.profile.mode || 'bike') === 'bike' ? ['offroad', 'views'] : ['views', 'history'];
