@@ -369,7 +369,7 @@ function getPhoto(p) {
     if (!out && p.lat) {
       try {
         const gj = await getJ(`https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=${p.lat}%7C${p.lon}&gsradius=400&gsnamespace=6&gslimit=8&format=json&origin=*`);
-        const files = ((gj.query && gj.query.geosearch) || []).map(g => g.title.replace(/^File:/, '')).filter(f => /\.(jpe?g)$/i.test(f) && !/map|мапа|карта|schema|plan|logo|герб|flag/i.test(f));
+        const files = ((gj.query && gj.query.geosearch) || []).map(g => g.title.replace(/^File:/, '')).filter(f => /\.(jpe?g)$/i.test(f) && !/map|мапа|карта|schema|plan|logo|герб|flag|board|sign|табл|stamp|\.svg/i.test(f));
         for (const f of files.slice(0, 3)) { out = await info(f, true); if (out) break; }
       } catch (e) { net = true; }
     }
@@ -1619,7 +1619,7 @@ function openHobby(id) {
     };
     renderNotes(id);
   }
-  if ($('#hm-wild')) wildBlock($('#hm-wild'), home.lat, home.lon, 15, WILD_T[id][0]);
+  if ($('#hm-wild')) wildBlock($('#hm-wild'), home.lat, home.lon, 25, WILD_T[id][0]);
   const R = id === 'offroad' ? 20 : 30;
   loadAround(home, R).then(res => {
     const box = $('#hm-near'); if (!box || !box.isConnected) return;
