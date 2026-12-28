@@ -1248,7 +1248,7 @@ function openHobby(id) {
      <div class="grid2"><input type="text" id="hm-amt" placeholder="${id === 'fishing' ? 'Вага чи кількість' : 'Скільки'}" maxlength="30"><input type="text" id="hm-note" placeholder="Нотатка" maxlength="120"></div>
      <button class="btn press" id="hm-add" style="background:${col}">${I('pin')} ${h.log} тут</button><p class="sm m">Місце береться з GPS. Якщо GPS недоступний, запис прив’яжеться до дому.</p></div>
      <div class="stack" id="hm-list" style="margin-top:12px"></div>` : ''}
-   <div class="sec"><h2>Поруч із ${esc(home.id === 'home' ? 'домом' : home.gen)}</h2></div>
+   <div class="sec"><h2>${home.id === "home" ? "Поруч із домом" : "Біля " + esc(home.gen)}</h2></div>
    <div class="stack" id="hm-near"><div class="skel" style="height:80px"></div></div>
    <div class="sec"><h2>Поради</h2></div>
    <div class="card stack">${h.tips.map(t => `<p class="sm">${esc(t)}</p>`).join('')}</div>
