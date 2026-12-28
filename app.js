@@ -577,7 +577,7 @@ function renderHomeMap() {
   if (r) {
     const st = routeStart(r); const stops = r.stops.map(x => getP(x.id)).filter(Boolean);
     const line = [[st.lat, st.lon], ...stops.map(p => [p.lat, p.lon]), [st.lat, st.lon]];
-    try { L.polyline(r.geom || line, { color: '#141414', weight: 7, opacity: .25 }).addTo(homeLayer); L.polyline(r.geom || line, { color: '#43C46B', weight: 4.5, opacity: 1, dashArray: r.geom ? null : '7 8' }).addTo(homeLayer); } catch (e) {}
+    try { L.polyline(r.geom || line, { color: '#141414', weight: 7, opacity: .25 }).addTo(homeLayer); L.polyline(r.geom || line, { color: '#43511C', weight: 4.5, opacity: 1, dashArray: r.geom ? null : '7 8' }).addTo(homeLayer); } catch (e) {}
     stops.forEach((p, i) => { L.marker([p.lat, p.lon], { icon: pinIcon(pinColor(p), i + 1, 120 + i * 90, false, p.type), interactive: false }).addTo(homeLayer); pts.push([p.lat, p.lon]); });
   } else {
     const near = allPlaces().filter(inSeason).map(p => ({ p, d: hav(home, p) })).filter(x => x.d < 70).sort((a, b) => a.d - b.d).slice(0, 10);
@@ -625,9 +625,9 @@ function renderDash() {
     <div class="dc ddark" id="d-wx"><span class="dl">Погода біля ${S.homePt ? 'дому' : esc(homeRef().gen)}</span><span class="dwx"><b class="dtemp">…</b><span class="dic"></span></span><span class="ds dsg">завантажую прогноз</span></div>
     <button class="dc dwide press" data-go="passport"><span class="row sp"><b class="dt">Наїздив за ${MONTHS_N[d.getMonth()].toLowerCase()}</b><span class="sm m">${esc(MODES[S.profile.mode || 'bike'].name.toLowerCase())}</span></span>
       <span class="row" style="align-items:flex-end;gap:14px"><b class="dkm"><span id="d-km">0</span><small> км</small></b>
-      <span class="bars">${ts.wk.map((v, i) => `<i style="height:${Math.max(10, v / mx * 100)}%;background:${i === 4 ? '#43C46B' : v ? '#BCC388' : 'var(--bar0)'}"></i>`).join('')}</span></span>
+      <span class="bars">${ts.wk.map((v, i) => `<i style="height:${Math.max(10, v / mx * 100)}%;background:${i === 4 ? '#43511C' : v ? '#BCC388' : 'var(--bar0)'}"></i>`).join('')}</span></span>
       <span class="sm m">${ts.n ? `${ts.n} ${plural(ts.n, 'трек', 'треки', 'треків')} за місяць · усього ${kmW(ts.all)} км` : 'Запиши трек на мапі, і тут з’явиться статистика'}</span></button>
-    <button class="dc dring press" data-go="places"><svg width="54" height="54" viewBox="0 0 54 54" role="img" aria-label="${seasonal} з ${tot} місць у сезоні"><circle cx="27" cy="27" r="22" fill="none" stroke="var(--bar0)" stroke-width="7"/><circle class="ringv" cx="27" cy="27" r="22" fill="none" stroke="url(#rg)" stroke-width="7" stroke-linecap="round" transform="rotate(-90 27 27)" stroke-dasharray="${(seasonal / tot * 138.2).toFixed(1)} 138.2"/><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#43C46B"/><stop offset="1" stop-color="#1F5FD6"/></linearGradient></defs></svg>
+    <button class="dc dring press" data-go="places"><svg width="54" height="54" viewBox="0 0 54 54" role="img" aria-label="${seasonal} з ${tot} місць у сезоні"><circle cx="27" cy="27" r="22" fill="none" stroke="var(--bar0)" stroke-width="7"/><circle class="ringv" cx="27" cy="27" r="22" fill="none" stroke="url(#rg)" stroke-width="7" stroke-linecap="round" transform="rotate(-90 27 27)" stroke-dasharray="${(seasonal / tot * 138.2).toFixed(1)} 138.2"/><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#43511C"/><stop offset="1" stop-color="#E8B04B"/></linearGradient></defs></svg>
       <span><b class="dn">${seasonal}/${tot}</b><span class="sm m">місць у сезоні</span></span></button>
     <button class="dc dpass press" data-go="passport"><span class="sm m">Паспорт місць</span><span class="row">${dots}</span><span class="sm"><b>${vis.length}</b> ${plural(vis.length, 'штамп', 'штампи', 'штампів')}</span></button>`;
   countUp($('#d-km'), ts.km, x => ts.km === 0 ? '0' : x < 10 ? x.toFixed(1) : Math.round(x));
@@ -793,12 +793,12 @@ function initForm() {
   syncForm();
 }
 const PRESETS = [
-  { t: 'Ліс і ґрунт до 30 км', ic: 'bike', col: '#2E9E5B', o: { hob: ['offroad', 'mushrooms', 'views'], mode: 'bike', dirt: 80, days: 1 } },
-  { t: 'Річка й риболовля', ic: 'fish', col: '#1F5FD6', o: { hob: ['fishing', 'swim'], days: 1, dirt: 40 } },
-  { t: 'Ночівля з вогнищем', ic: 'tent', col: '#E8590C', o: { hob: ['camp', 'swim', 'stars'], days: 2, dirt: 50 } },
-  { t: 'Ніч під зорями', ic: 'star', col: '#3B3FB8', o: { hob: ['stars', 'camp'], days: 1, dirt: 40 } },
-  { t: 'Гриби поруч', ic: 'mushroom', col: '#B5651D', o: { hob: ['mushrooms', 'berries'], days: 1, dirt: 50 } },
-  { t: 'Замки за день', ic: 'castle', col: '#C92A2A', o: { hob: ['history'], days: 1, dirt: 0 } }
+  { t: 'Ліс і ґрунт до 30 км', ic: 'bike', col: '#43511C', o: { hob: ['offroad', 'mushrooms', 'views'], mode: 'bike', dirt: 80, days: 1 } },
+  { t: 'Річка й риболовля', ic: 'fish', col: '#4F6B7A', o: { hob: ['fishing', 'swim'], days: 1, dirt: 40 } },
+  { t: 'Ночівля з вогнищем', ic: 'tent', col: '#B8862B', o: { hob: ['camp', 'swim', 'stars'], days: 2, dirt: 50 } },
+  { t: 'Ніч під зорями', ic: 'star', col: '#1F2A48', o: { hob: ['stars', 'camp'], days: 1, dirt: 40 } },
+  { t: 'Гриби поруч', ic: 'mushroom', col: '#A8681C', o: { hob: ['mushrooms', 'berries'], days: 1, dirt: 50 } },
+  { t: 'Замки за день', ic: 'castle', col: '#141414', o: { hob: ['history'], days: 1, dirt: 0 } }
 ];
 function aiSum() {
   const el = $('#ai-sum'); if (!el) return;
@@ -1367,10 +1367,10 @@ function renderPassport() {
   countUp($('#ps-n'), n, x => Math.round(x));
   const tsx = trackStats(); const nNotes = S.notes.length; const nFav = S.favs.filter(id => getP(id)).length;
   $('#pass-dash').innerHTML = [
-    ['track', 'Треки', `${kmW(tsx.all)} км`, `${S.tracks.length} ${plural(S.tracks.length, 'запис', 'записи', 'записів')}`, 'linear-gradient(145deg,#4C9BFF,#1F5FD6)', 'map'],
-    ['save', 'Журнал', `${nNotes}`, plural(nNotes, 'знахідка', 'знахідки', 'знахідок'), 'linear-gradient(145deg,#FFA94D,#E8590C)', ''],
-    ['heart', 'Хочу туди', `${nFav}`, plural(nFav, 'місце', 'місця', 'місць'), 'linear-gradient(145deg,#FF6FAE,#D6336C)', 'ideas'],
-    ['stamp', 'Штампи', `${nc0}/${t}`, 'з добірки', 'linear-gradient(145deg,#5BCB6F,#1F7A3A)', 'places']
+    ['track', 'Треки', `${kmW(tsx.all)} км`, `${S.tracks.length} ${plural(S.tracks.length, 'запис', 'записи', 'записів')}`, '#141414', 'map'],
+    ['save', 'Журнал', `${nNotes}`, plural(nNotes, 'знахідка', 'знахідки', 'знахідок'), '#43511C', ''],
+    ['heart', 'Хочу туди', `${nFav}`, plural(nFav, 'місце', 'місця', 'місць'), '#B8862B', 'ideas'],
+    ['stamp', 'Штампи', `${nc0}/${t}`, 'з добірки', '#6F7F35', 'places']
   ].map(([ic, l, v, sub, g, go]) => `<button class="pd press" ${go ? `data-go="${go}"` : ''} style="--g:${g}"><span class="pd-ic">${I(ic, 2)}</span><span class="pd-l">${l}</span><b>${v}</b><span class="pd-s">${sub}</span></button>`).join('');
   const favs = S.favs.filter(id => getP(id));
   $('#favs').innerHTML = favs.length ? favs.map(id => placeItem(getP(id), regLabel(getP(id)))).join('') : `<div class="card empty">Натискай серце на місці, щоб зберегти його сюди.</div>`;
@@ -1443,7 +1443,7 @@ function renderHobbyRow() {
   const order = HMODE.slice().sort((a, b) => rank(b) - rank(a));
   el.innerHTML = order.map((h, i) => {
     const on = hIn(h.id); const col = HCOL[h.id];
-    if (i === 0) return `<button class="bt big press" data-hm="${h.id}"><svg class="bt-art" viewBox="0 0 180 244" aria-hidden="true"><g fill="none" stroke="rgba(188,195,136,.14)"><ellipse cx="120" cy="80" rx="30" ry="20"/><ellipse cx="120" cy="80" rx="58" ry="40"/><ellipse cx="120" cy="80" rx="86" ry="60"/></g><path d="M20 210 C40 150 90 170 100 120 S150 60 150 40" fill="none" stroke="#9BE15D" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/><circle cx="150" cy="40" r="6" fill="#9BE15D"/></svg>
+    if (i === 0) return `<button class="bt big press" data-hm="${h.id}"><svg class="bt-art" viewBox="0 0 180 244" aria-hidden="true"><g fill="none" stroke="rgba(188,195,136,.14)"><ellipse cx="120" cy="80" rx="30" ry="20"/><ellipse cx="120" cy="80" rx="58" ry="40"/><ellipse cx="120" cy="80" rx="86" ry="60"/></g><path d="M20 210 C40 150 90 170 100 120 S150 60 150 40" fill="none" stroke="#E8B04B" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/><circle cx="150" cy="40" r="6" fill="#E8B04B"/></svg>
       <span class="bt-tag">${S.hobbies.includes(h.id) ? 'Головне' : on ? 'Зараз сезон' : 'Скоро'}</span><span class="bt-tx"><b>${h.title}</b><span>${esc(hobbySub(h.id))}</span></span></button>`;
     return `<button class="bt ${i === 3 ? 'wide' : ''} ${on ? '' : 'off'} press" data-hm="${h.id}" style="--hc:${col}"><span class="bt-ic">${I(HOB[h.id].icon, 2)}</span><span class="bt-tx"><b>${h.title}</b><span>${esc(hobbySub(h.id))}</span></span></button>`;
   }).join('') + `<button class="bt add press" data-go="profile"><span class="bt-ic">${I('plus', 2.2)}</span><span class="bt-tx"><b>Мої хобі</b><span>обрати в профілі</span></span></button>`;
@@ -1468,7 +1468,7 @@ function renderIdeas() {
 function paintIdea() {
   const st = $('#istage'); if (!st) return;
   if (ideaI >= IDEAS.length) {
-    st.innerHTML = `<div class="icard done"><div class="ibody"><span class="it-c solo" style="background:linear-gradient(145deg,#9BE15D,#1E8A47)">${I('stamp', 2)}</span><h1>${IDEAS.length ? 'На сьогодні ідеї закінчились' : 'Ідей поки немає'}</h1><p>${S.favs.length ? 'Збережене чекає в паспорті, у розділі «Хочу туди».' : 'Повертайся пізніше або склади маршрут сам.'}</p><div class="row" style="gap:8px"><button class="btn press" data-go="passport" style="flex:1">Хочу туди</button><button class="btn ghost press" id="i-again">Почати знову</button></div></div></div>`;
+    st.innerHTML = `<div class="icard done"><div class="ibody"><span class="it-c solo" style="background:#43511C">${I('stamp', 2)}</span><h1>${IDEAS.length ? 'На сьогодні ідеї закінчились' : 'Ідей поки немає'}</h1><p>${S.favs.length ? 'Збережене чекає в паспорті, у розділі «Хочу туди».' : 'Повертайся пізніше або склади маршрут сам.'}</p><div class="row" style="gap:8px"><button class="btn press" data-go="passport" style="flex:1">Хочу туди</button><button class="btn ghost press" id="i-again">Почати знову</button></div></div></div>`;
     $('#i-again').onclick = () => { S.skipIdeas = {}; save(); ideaI = 0; buildIdeas(); vib(); paintIdea(); };
     return;
   }

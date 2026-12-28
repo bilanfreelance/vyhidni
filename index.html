@@ -9,7 +9,8 @@
 <meta property="og:description" content="Гриби, озера, полонини, замки й зорі. Маршрут із кілометрами, погодою й заборонами за хвилину.">
 <meta property="og:image" content="og.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Вихідні: планувальник маршрутів</title>
 <meta name="claude:search" content="Мобільний вебзастосунок, що складає маршрути на вихідні по заходу України за побажаннями: гриби, риба, озера, кемпінг, зорі, замки, бездоріжжя. Людина обирає звідки їде, на чому, скільки днів і хобі, а планувальник пропонує три варіанти з кілометражем, зупинками, правовими попередженнями й експортом GPX. Світла тема з оливково-зеленими акцентами, великі заокруглені картки, мапа, паспорт відвіданих місць.">
@@ -25,17 +26,18 @@
   <!-- Головна -->
   <section class="view" id="v-home" aria-label="Головна">
     <header class="top hhdr">
-      <div><p class="hdate" id="h-date"></p><h1 class="hgreet" id="h-greet"></h1></div>
+      <div><div class="row hb"><img class="hlogo" src="logo.svg" alt="Вихідні" width="26" height="26"><p class="hdate" id="h-date"></p></div><h1 class="hgreet" id="h-greet"></h1></div>
       <div class="row"><button class="ibtn press" id="b-night" aria-label="Темна тема"></button><button class="ibtn press dkb" data-go="profile" aria-label="Профіль" id="b-prof"></button></div>
     </header>
+    <div id="trip-active"></div>
+    <div class="dash" id="dash"></div>
+    <div id="wxw"></div>
+    <div class="sec"><h2>Біля дому</h2><button class="link" data-go="map">Уся мапа</button></div>
     <div class="hmapw" id="hmap-w">
       <div class="map" id="map-home" aria-label="Мапа біля дому"></div>
       <button class="hsearch press" data-go="plan"><span class="i0" id="hs-i"></span><span class="hs-t" id="hs-t">Куди їдемо в суботу?</span><span class="hs-ai" id="hs-ai"></span></button>
       <div class="hroute" id="hroute"></div>
     </div>
-    <div id="trip-active"></div>
-    <div class="dash" id="dash"></div>
-    <div id="wxw"></div>
     <button class="ideas-t press" id="ideas-t" data-go="ideas"></button>
     <div class="sec"><h2>Чим займемось</h2><span class="m sm">хобі й сезони</span></div>
     <div class="bento" id="hobrow"></div>
