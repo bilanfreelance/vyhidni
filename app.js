@@ -393,7 +393,7 @@ function fillPhotos(root) {
       if (!box.isConnected) return;
       if (!ph) { lab.textContent = 'Ілюстрація, фото немає'; return; }
       const img = new Image(); img.alt = p.name; img.decoding = 'async'; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
-      img.onload = () => { img.classList.add('ok'); lab.remove(); }; img.src = ph.src;
+      img.onload = () => { img.classList.add('ok'); lab.remove(); box.classList.add('has'); }; img.src = ph.src;
       box.prepend(img);
       const cr = document.createElement('span'); cr.className = 'cr'; cr.innerHTML = phCredit(ph);
       box.appendChild(cr);

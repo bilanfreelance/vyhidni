@@ -591,3 +591,8 @@ html.dark .hr-tag{color:#BCC388}
 .wc-cr{position:absolute;left:12px;right:8px;bottom:8px;font-size:9.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hhdr{align-items:center;margin-bottom:12px}
 .hhdr .hb{margin:0}.hhdr .hdate{font-size:15px;font-weight:600;color:var(--ink)}
+.photo.has>span[style]{display:none}
+.photo .ibtn{color:var(--ink)}
+.photo .ibtn.on{color:#fff}
+.photo::after{content:'';position:absolute;inset:auto 0 0 0;height:40%;background:linear-gradient(transparent,rgba(0,0,0,.35));pointer-events:none}
+.photo .cr,.photo .tag,.photo .ibtn,.photo .illus{z-index:2}
