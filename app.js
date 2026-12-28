@@ -135,7 +135,7 @@ function reveal(root) { if (RM || !root) return; [...root.children].forEach((c, 
 function countUp(el, to, fmt) {
   if (!el) return; if (RM || !window.requestAnimationFrame) { el.textContent = fmt(to); return; }
   const t0 = performance.now(), dur = 900;
-  const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(to * e); if (k < 1) requestAnimationFrame(step); };
+  const step = t => { const k = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(to * e); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
 function moonIllum(date) {
@@ -1016,7 +1016,7 @@ async function loadBbox() {
     const before = Object.keys(OSMP).length; regOSM(res.places);
     st.textContent = `OpenStreetMap: ${kmW(res.places.length)} місць у цій частині мапи · ${res.cached ? 'збережено ' : 'оновлено '}${new Date(res.at).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })}`;
     if (Object.keys(OSMP).length !== before) drawMapPlaces(false);
-  } catch (e) { st.textContent = 'OpenStreetMap не відповідає. Показую добірку.'; }
+  } catch (e) { st.textContent = 'OpenStreetMap зараз не відповідає. Посунь мапу, щоб спробувати ще раз.'; }
   bboxBusy = false;
   if (showTracks) loadTracks();
 }

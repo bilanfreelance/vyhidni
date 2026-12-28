@@ -1,7 +1,7 @@
 // Реальні місця з OpenStreetMap через Overpass API (безкоштовно, без ключа).
 // Дані © учасники OpenStreetMap, ліцензія ODbL.
 window.OSM = (() => {
-  const EP = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+  const EP = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
   const CK = 'vyhidni.osm.v1';
   const TTL = 24 * 3600e3;
   let cache = {};
@@ -121,7 +121,10 @@ window.OSM = (() => {
         const res = await fetch(ep, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal });
         clearTimeout(to);
         if (!res.ok) { lastErr = new Error('HTTP ' + res.status); continue; }
-        return await res.json();
+        const j = await res.json();
+        // зайнятий сервер відповідає 200 з помилкою в remark і без даних: пробуємо наступне дзеркало, не кешуємо
+        if ((!j.elements || !j.elements.length) && j.remark && /error/i.test(j.remark)) { lastErr = new Error('busy'); continue; }
+        return j;
       } catch (e) { clearTimeout(to); lastErr = e; }
     }
     throw lastErr || new Error('overpass');
