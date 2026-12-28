@@ -2,7 +2,7 @@
 // Дані © учасники OpenStreetMap, ліцензія ODbL.
 window.OSM = (() => {
   const EP = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
-  const CK = 'vyhidni.osm.v1';
+  const CK = 'vyhidni.osm.v2';
   const TTL = 24 * 3600e3;
   let cache = {};
   try { cache = JSON.parse(localStorage.getItem(CK) || '{}'); } catch (e) { cache = {}; }
@@ -94,6 +94,7 @@ window.OSM = (() => {
       fact: bits.join(' ') || `${generic} з бази OpenStreetMap.`,
       tip: t.fee === 'yes' ? 'Вхід платний, за даними OSM.' : t.fee === 'no' ? 'Вхід безкоштовний, за даними OSM.' : 'Деталі на місці можуть відрізнятися від мапи.',
       wiki: t.wikipedia && t.wikipedia.startsWith('uk:') ? t.wikipedia.slice(3) : null,
+      wikiL: t.wikipedia && !t.wikipedia.startsWith('uk:') ? t.wikipedia : null, wd: t.wikidata || null, wc: t.wikimedia_commons || t.image && /commons\.wikimedia/.test(t.image) && 'File:' + decodeURIComponent(t.image.split('/').pop()) || null,
       score: (name ? 1 : 0) + (t.wikipedia || t.wikidata ? 1.5 : 0) + (t.tourism ? .5 : 0),
       src: 'OpenStreetMap'
     };

@@ -575,3 +575,19 @@ html.dark .hdate{color:var(--mute)}
 html.dark .ideas-t{background:#1F1F1D;box-shadow:inset 0 0 0 1px #2E2E2B}
 html.dark .hr-tag{color:#BCC388}
 .app{overflow-x:clip}
+/* фото: ілюстрація підписана, мініатюри з фото */
+.illus{position:absolute;left:10px;bottom:10px;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.35);color:#fff;font-size:11px;font-weight:600;backdrop-filter:blur(6px)}
+.icard .illus{top:44px;bottom:auto;left:16px}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
+.th img.ok{opacity:1}
+#plist .item .th{width:84px;height:84px;border-radius:22px}
+/* хто водиться поруч */
+.wtax{margin-bottom:10px}
+.wcar{display:grid;grid-auto-flow:column;grid-auto-columns:150px;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--pad));padding:2px var(--pad) 4px;scroll-snap-type:x proximity;scroll-padding-inline:var(--pad)}
+.wcar::-webkit-scrollbar{display:none}
+.wc{position:relative;border-radius:22px;overflow:hidden;background:var(--card);display:grid;grid-template-rows:150px auto;scroll-snap-align:start;color:inherit;text-decoration:none}
+.wc img{width:100%;height:150px;object-fit:cover;display:block;background:var(--soft)}
+.wc-b{padding:10px 12px 26px;display:grid;gap:2px}.wc-b b{font-size:14px;line-height:1.2}.wc-b i{font-size:12px;color:var(--mute)}.wc-b .sm{font-size:11.5px;color:var(--mute)}
+.wc-cr{position:absolute;left:12px;right:8px;bottom:8px;font-size:9.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hhdr{align-items:center;margin-bottom:12px}
+.hhdr .hb{margin:0}.hhdr .hdate{font-size:15px;font-weight:600;color:var(--ink)}

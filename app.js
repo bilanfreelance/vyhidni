@@ -142,7 +142,7 @@ function weekendLabel() {
   return sat.getMonth() === sun.getMonth() ? `${sat.getDate()}–${sun.getDate()} ${MONTHS[sun.getMonth()]}` : `${sat.getDate()} ${MONTHS[sat.getMonth()]} – ${sun.getDate()} ${MONTHS[sun.getMonth()]}`;
 }
 const inSeason = p => p.months.includes(MONTH);
-const thumb = p => `<span class="th" style="background:${TYPE_BG[p.type]}">${I(TYPE_ICON[p.type], 1.6)}</span>`;
+const thumb = p => `<span class="th" data-tph="${p.id}" style="background:${TYPE_BG[p.type]}">${I(TYPE_ICON[p.type], 1.6)}</span>`;
 const greet = () => { const h = now.getHours(); return h < 5 ? 'Доброї ночі' : h < 12 ? 'Доброго ранку' : h < 18 ? 'Доброго дня' : 'Доброго вечора'; };
 function reveal(root) { if (RM || !root) return; [...root.children].forEach((c, i) => { c.classList.remove('rv'); void c.offsetWidth; c.style.setProperty('--i', Math.min(i, 10)); c.classList.add('rv'); }); }
 function countUp(el, to, fmt) {
@@ -334,54 +334,112 @@ function narrative(v) {
 }
 
 /* ---------- фото з Wikimedia Commons (лише вільні ліцензії, з підписом) ---------- */
-const PKEY = 'vyhidni.photos.v1';
+const PKEY = 'vyhidni.photos.v2';
 let PH = {}; try { PH = JSON.parse(localStorage.getItem(PKEY) || '{}'); } catch (e) {}
 const phInflight = {};
 const strip = h => { const d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').replace(/\s+/g, ' ').trim(); };
 function getPhoto(p) {
-  if (!p.wiki) return Promise.resolve(null);
+  if (!p) return Promise.resolve(null);
   if (PH[p.id]) return Promise.resolve(PH[p.id] === 'none' ? null : PH[p.id]);
   if (phInflight[p.id]) return phInflight[p.id];
-  const tmo = ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
-  return phInflight[p.id] = (async () => {
-    try {
-      const sres = await fetch(`https://uk.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(p.wiki.replace(/ /g, '_'))}`, { signal: tmo(7000) });
-      if (!sres.ok) throw 'nf';
-      const sj = await sres.json();
-      const orig = sj.originalimage && sj.originalimage.source;
-      if (!orig) throw 'noimg';
-      const file = decodeURIComponent(orig.split('/').pop());
-      const cres = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent('File:' + file)}&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*`, { signal: tmo(7000) });
-      const cj = await cres.json();
-      const pg = Object.values((cj.query && cj.query.pages) || {})[0];
-      const ii = pg && pg.imageinfo && pg.imageinfo[0];
-      if (!ii) throw 'notcommons';
-      const md = ii.extmetadata || {};
-      const lic = md.LicenseShortName ? strip(md.LicenseShortName.value) : '';
-      if (!lic || /fair|non-free|невільн/i.test(lic)) throw 'lic';
-      const out = { src: ii.thumburl || ii.url, href: ii.descriptionurl, author: md.Artist ? strip(md.Artist.value).slice(0, 60) : 'автор невідомий', lic };
-      PH[p.id] = out;
-    } catch (e) { if (e === 'nf' || e === 'noimg' || e === 'notcommons' || e === 'lic') PH[p.id] = 'none'; else { delete phInflight[p.id]; return null; } }
-    try { localStorage.setItem(PKEY, JSON.stringify(PH)); } catch (e) {}
+  return phInflight[p.id] = phQueue(async () => {
+    let net = false;
+    const tmo = ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
+    const getJ = async url => { const r = await fetch(url, { signal: tmo(7000) }); if (!r.ok) throw 'http'; return r.json(); };
+    const fileOf = async (lang, title) => { try { const sj = await getJ(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`); const o = sj.originalimage && sj.originalimage.source; return o ? decodeURIComponent(o.split('/').pop()) : null; } catch (e) { if (e !== 'http') net = true; return null; } };
+    const info = async (file, near) => {
+      try {
+        const cj = await getJ(`https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent('File:' + file)}&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*`);
+        const pg = Object.values((cj.query && cj.query.pages) || {})[0]; const ii = pg && pg.imageinfo && pg.imageinfo[0]; if (!ii) return null;
+        const md = ii.extmetadata || {}; const lic = md.LicenseShortName ? strip(md.LicenseShortName.value) : '';
+        if (!lic || /fair|non-free|невільн/i.test(lic)) return null;
+        if (!/\.(jpe?g|png|webp)$/i.test(file)) return null;
+        return { src: ii.thumburl || ii.url, href: ii.descriptionurl, author: md.Artist ? strip(md.Artist.value).slice(0, 60) : 'автор невідомий', lic, near: !!near };
+      } catch (e) { net = true; return null; }
+    };
+    let out = null;
+    // 1) стаття Вікіпедії українською; 2) стаття іншою мовою з тегу OSM
+    if (p.wiki) { const f = await fileOf('uk', p.wiki); if (f) out = await info(f); }
+    if (!out && p.wikiL) { const m = /^([a-z-]{2,8}):(.+)$/.exec(p.wikiL); if (m) { const f = await fileOf(m[1], m[2]); if (f) out = await info(f); } }
+    // 3) файл Commons прямо з тегу OSM
+    if (!out && p.wc && /^File:/i.test(p.wc)) out = await info(p.wc.replace(/^File:/i, ''));
+    // 4) зображення з Вікіданих (P18)
+    if (!out && p.wd && /^Q\d+$/.test(p.wd)) { try { const wj = await getJ(`https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=${p.wd}&property=P18&format=json&origin=*`); const v = wj.claims && wj.claims.P18 && wj.claims.P18[0] && wj.claims.P18[0].mainsnak.datavalue && wj.claims.P18[0].mainsnak.datavalue.value; if (v) out = await info(v); } catch (e) { net = true; } }
+    // 5) справжнє фото, зняте поруч (до 400 м), з чесною позначкою
+    if (!out && p.lat) {
+      try {
+        const gj = await getJ(`https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=${p.lat}%7C${p.lon}&gsradius=400&gsnamespace=6&gslimit=8&format=json&origin=*`);
+        const files = ((gj.query && gj.query.geosearch) || []).map(g => g.title.replace(/^File:/, '')).filter(f => /\.(jpe?g)$/i.test(f) && !/map|мапа|карта|schema|plan|logo|герб|flag/i.test(f));
+        for (const f of files.slice(0, 3)) { out = await info(f, true); if (out) break; }
+      } catch (e) { net = true; }
+    }
+    if (out) PH[p.id] = out; else if (!net) PH[p.id] = 'none'; else { delete phInflight[p.id]; return null; }
+    try { const keys = Object.keys(PH); if (keys.length > 600) keys.slice(0, 200).forEach(k => delete PH[k]); localStorage.setItem(PKEY, JSON.stringify(PH)); } catch (e) {}
     return PH[p.id] === 'none' ? null : PH[p.id];
-  })();
+  });
 }
+/* не більше трьох запитів фото одночасно */
+let phRun = 0; const phWait = [];
+function phQueue(fn) { return new Promise(res => { const go = async () => { phRun++; try { res(await fn()); } catch (e) { res(null); } phRun--; const n = phWait.shift(); if (n) n(); }; if (phRun < 3) go(); else phWait.push(go); }); }
+const phCredit = ph => `Фото: ${esc(ph.author)}, ${esc(ph.lic)}${ph.near ? ', зняте поруч' : ''}, <a href="${esc(ph.href)}" target="_blank" rel="noopener">Wikimedia Commons</a>`;
 function photoBox(p, h, extra) {
   return `<div class="photo" data-ph="${p.id}" style="background:${TYPE_BG[p.type]};${h ? 'height:' + h + 'px' : ''}"><span style="opacity:.85">${I(TYPE_ICON[p.type], 1.1).replace('class="i"', 'class="i" style="width:56px;height:56px"')}</span>${extra || ''}</div>`;
 }
 function fillPhotos(root) {
   (root || document).querySelectorAll('.photo[data-ph]:not([data-done])').forEach(box => {
     box.dataset.done = '1'; const p = getP(box.dataset.ph);
+    const lab = document.createElement('span'); lab.className = 'illus'; lab.textContent = 'Ілюстрація'; box.appendChild(lab);
     getPhoto(p).then(ph => {
-      if (!ph || !box.isConnected) return;
+      if (!box.isConnected) return;
+      if (!ph) { lab.textContent = 'Ілюстрація, фото немає'; return; }
       const img = new Image(); img.alt = p.name; img.decoding = 'async'; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
-      img.onload = () => img.classList.add('ok'); img.src = ph.src;
+      img.onload = () => { img.classList.add('ok'); lab.remove(); }; img.src = ph.src;
       box.prepend(img);
-      const cr = document.createElement('span'); cr.className = 'cr';
-      cr.innerHTML = `Фото: ${esc(ph.author)}, ${esc(ph.lic)}, <a href="${esc(ph.href)}" target="_blank" rel="noopener">Wikimedia Commons</a>`;
+      const cr = document.createElement('span'); cr.className = 'cr'; cr.innerHTML = phCredit(ph);
       box.appendChild(cr);
     });
   });
+  fillThumbs(root);
+}
+/* мініатюри у списках: фото підтягуються, коли картка з’являється на екрані */
+let thObs = null;
+function fillThumbs(root) {
+  const els = (root || document).querySelectorAll('.th[data-tph]:not([data-done])'); if (!els.length) return;
+  const load = el => { el.dataset.done = '1'; getPhoto(getP(el.dataset.tph)).then(ph => { if (!ph || !el.isConnected) return; const img = new Image(); img.alt = ''; img.decoding = 'async'; img.referrerPolicy = 'no-referrer'; img.onload = () => img.classList.add('ok'); img.src = ph.src; el.appendChild(img); }); };
+  if (!('IntersectionObserver' in window)) { els.forEach(load); return; }
+  if (!thObs) thObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { thObs.unobserve(e.target); load(e.target); } }), { rootMargin: '200px' });
+  els.forEach(el => thObs.observe(el));
+}
+/* ---------- хто водиться поруч: iNaturalist (фото з відкритими ліцензіями) ---------- */
+const INAT = {}; const ICON_T = { all: ['Усі', ''], Fungi: ['Гриби', 'Fungi'], Aves: ['Птахи', 'Aves'], Actinopterygii: ['Риби', 'Actinopterygii'], Plantae: ['Рослини', 'Plantae'], Mammalia: ['Звірі', 'Mammalia'], Insecta: ['Комахи', 'Insecta'] };
+const LIC_N = { 'cc0': 'CC0', 'cc-by': 'CC BY', 'cc-by-sa': 'CC BY-SA', 'cc-by-nc': 'CC BY-NC', 'cc-by-nc-sa': 'CC BY-NC-SA', 'cc-by-nd': 'CC BY-ND', 'cc-by-nc-nd': 'CC BY-NC-ND' };
+async function inatNear(lat, lon, taxa, km) {
+  const key = `${lat.toFixed(2)}|${lon.toFixed(2)}|${taxa || 'all'}|${km}`;
+  if (INAT[key]) return INAT[key];
+  const c = new AbortController(); setTimeout(() => c.abort(), 9000);
+  const url = `https://api.inaturalist.org/v1/observations/species_counts?lat=${lat.toFixed(4)}&lng=${lon.toFixed(4)}&radius=${km}&quality_grade=research&photos=true&per_page=24&locale=uk${taxa ? '&iconic_taxa=' + taxa : ''}`;
+  const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw 'http';
+  const j = await r.json();
+  const list = (j.results || []).map(x => ({ t: x.taxon, n: x.count })).filter(x => x.t && x.t.default_photo && x.t.default_photo.license_code && LIC_N[x.t.default_photo.license_code])
+    .map(x => ({ id: x.t.id, uk: x.t.preferred_common_name || '', lat: x.t.name, n: x.n, img: x.t.default_photo.medium_url, by: (x.t.default_photo.attribution || '').replace(/^\(c\)\s*/i, '').replace(/,?\s*some rights reserved.*$/i, '').slice(0, 50), lic: LIC_N[x.t.default_photo.license_code], ic: x.t.iconic_taxon_name }));
+  INAT[key] = list; return list;
+}
+function wildBlock(box, lat, lon, km, taxa0) {
+  if (!box) return;
+  let taxa = taxa0 || '';
+  const paint = async () => {
+    box.innerHTML = `<div class="chips scroll wtax">${Object.entries(ICON_T).map(([k, v]) => `<button type="button" class="chip ${((v[1] || '') === taxa) ? '' : ''}" data-tx="${v[1]}" aria-pressed="${(v[1] || '') === taxa}">${v[0]}</button>`).join('')}</div><div class="wild"><div class="skel" style="height:190px;border-radius:22px"></div></div>`;
+    box.querySelectorAll('[data-tx]').forEach(b => b.onclick = () => { taxa = b.dataset.tx; vib(); paint(); });
+    const w = box.querySelector('.wild');
+    try {
+      const list = await inatNear(lat, lon, taxa, km);
+      if (!box.isConnected) return;
+      if (!list.length) { w.innerHTML = '<p class="sm m">Поруч ще немає підтверджених спостережень з відкритими фото.</p>'; return; }
+      w.innerHTML = `<div class="wcar">${list.slice(0, 16).map(x => `<a class="wc press" href="https://www.inaturalist.org/taxa/${x.id}" target="_blank" rel="noopener"><img src="${esc(x.img)}" alt="${esc(x.uk || x.lat)}" loading="lazy" referrerpolicy="no-referrer"><span class="wc-b"><b>${esc(x.uk || x.lat)}</b><i>${esc(x.lat)}</i><span class="sm">${x.n} ${plural(x.n, 'спостереження', 'спостереження', 'спостережень')}</span></span><span class="wc-cr">© ${esc(x.by)}, ${x.lic}</span></a>`).join('')}</div>
+        <p class="sm m" style="margin:8px 2px 0">Дані й фото: учасники iNaturalist, у радіусі ${km} км.${taxa === 'Fungi' || (!taxa && list.some(x => x.ic === 'Fungi')) ? ' Їстівність гриба за фото не визначай.' : ''}</p>`;
+    } catch (e) { if (box.isConnected) w.innerHTML = '<p class="sm m">Не вдалося завантажити спостереження. Перевір інтернет.</p>'; }
+  };
+  paint();
 }
 async function loadElevation(r) {
   const box = $('#elev'); if (!box) return;
@@ -1144,11 +1202,13 @@ function openPlace(id, stampAnim) {
    <div class="tags" style="margin-bottom:14px">${p.hobbies.map(h => `<span class="tag hc" style="--hc:${HCOL[h]}">${I(HOB[h].icon)}${HOB[h].name}</span>`).join('')}</div>
    <div class="card stack"><p>${esc(p.fact)}</p><p class="m sm">${esc(p.tip)}</p><p class="m sm">Найкращий час: ${esc(mshow)}. На місці закладай ${esc(fmtH(p.stay || 2))}.</p>
    <p class="sm m">${p.osm ? `Джерело: <a href="https://www.openstreetmap.org/${esc(p.osm)}" target="_blank" rel="noopener" style="text-decoration:underline">OpenStreetMap</a>, дані оновлюються щодня. Можуть бути неточності.` : 'Джерело: перевірена добірка «Вихідних». Координати орієнтовні.'}</p></div>
+   <div class="sec" style="margin-top:18px"><h2>Хто тут водиться</h2><span class="m sm">iNaturalist</span></div><div id="pl-wild"></div>
    ${p.legal.length ? `<div class="stack" style="margin-top:12px">${p.legal.map(w => `<div class="warn">${I('alert')}<div><b>${esc(D.legal[w].title)}</b><p>${esc(D.legal[w].text)}</p></div></div>`).join('')}</div>` : ''}
    <div class="stack" style="margin-top:14px"><button class="btn press" id="pl-plan">${I('spark')} Маршрут сюди</button>
    <div class="grid2"><a class="btn ln press" href="${gmapsPlace(p)}" target="_blank" rel="noopener">${I('nav')} На мапі</a>${v ? `<button class="btn ln press" id="pl-un">Скасувати штамп</button>` : `<button class="btn ol press" id="pl-visit">${I('stamp')} Я тут був(-ла)</button>`}</div>
    ${v ? `<div class="card stack ${stampAnim ? 'stamp new' : ''}" style="aspect-ratio:auto;text-align:left;font-size:15px;color:inherit;display:grid"><b>${I('stamp')} Відвідано ${new Date(v.date).toLocaleDateString('uk-UA')}</b><textarea id="pl-note" placeholder="Що запам’ятав? Нотатка в щоденник" maxlength="500">${esc(v.note || '')}</textarea><button class="btn sm sg press" id="pl-save">Зберегти нотатку</button></div>` : ''}</div>`);
   fillPhotos($('#sheet-pn'));
+  wildBlock($('#pl-wild'), p.lat, p.lon, p.type === 'forest' || p.type === 'reserve' ? 8 : 4, p.hobbies.includes('mushrooms') && hIn('mushrooms') ? 'Fungi' : p.hobbies.includes('fishing') ? '' : '');
   $('#pl-plan').onclick = () => {
     closeSheet(); vib();
     const from = nearestStart(p);
@@ -1428,6 +1488,7 @@ const HMODE = [
   { id: 'stars', title: 'Зорі', tips: ['Найкраще небо далеко від міст і в ночі без Місяця.', 'Очі звикають до темряви 20–30 хвилин. Вмикай нічний режим, щоб екран не сліпив.', 'Бери теплий одяг навіть улітку.'] },
   { id: 'offroad', title: 'Вело лісом', tips: ['Увімкни шар «Ґрунтовки й стежки» на мапі, щоб бачити дороги для велосипеда.', 'Після дощу ґрунтовки розкисають: обирай щебінь і тверді дороги.', 'Записуй трек: потім його можна відкрити в будь-якому навігаторі.'] }
 ];
+const WILD_T = { mushrooms: ['Fungi', 'Гриби, які тут знаходили'], fishing: ['Actinopterygii', 'Риба, яку тут бачили'], berries: ['Plantae', 'Рослини поруч'], offroad: ['Aves', 'Птахи на маршрутах'], camp: ['Mammalia', 'Звірі поруч'], swim: ['Aves', 'Птахи біля води'] };
 const HSUB = { mushrooms: 'кошик, ліс, ґрунтовки', fishing: 'водойми поруч і журнал улову', berries: 'чорниця, суниця, журавлина', swim: 'озера й пляжі поруч', camp: 'де можна стати наметом', stars: 'темне небо й фаза Місяця', offroad: 'ґрунтовки й лісові стежки' };
 const MONTHS_FROM = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
 const hMonths = id => HSEASON[id] || (id === 'stars' ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : id === 'fishing' ? [1, 2, 3, 6, 7, 8, 9, 10, 11, 12] : [4, 5, 6, 7, 8, 9, 10]);
@@ -1533,6 +1594,7 @@ function openHobby(id) {
      <div class="stack" id="hm-list" style="margin-top:12px"></div>` : ''}
    <div class="sec"><h2>${home.id === "home" ? "Поруч із домом" : "Біля " + esc(home.gen)}</h2></div>
    <div class="stack" id="hm-near"><div class="skel" style="height:80px"></div></div>
+   ${WILD_T[id] !== undefined ? `<div class="sec"><h2>${WILD_T[id][1]}</h2><span class="m sm">iNaturalist</span></div><div id="hm-wild"></div>` : ''}
    <div class="sec"><h2>Поради</h2></div>
    <div class="card stack">${h.tips.map(t => `<p class="sm">${esc(t)}</p>`).join('')}</div>
    <div class="sec"><h2>Поїхати</h2></div>
@@ -1557,6 +1619,7 @@ function openHobby(id) {
     };
     renderNotes(id);
   }
+  if ($('#hm-wild')) wildBlock($('#hm-wild'), home.lat, home.lon, 15, WILD_T[id][0]);
   const R = id === 'offroad' ? 20 : 30;
   loadAround(home, R).then(res => {
     const box = $('#hm-near'); if (!box || !box.isConnected) return;
