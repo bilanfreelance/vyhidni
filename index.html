@@ -16,6 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -31,6 +32,8 @@
     <div id="trip-active"></div>
     <div class="sec"><h2>Зараз у сезоні</h2><span class="m sm" id="season-month"></span></div>
     <div class="chips scroll" id="season"></div>
+    <div class="sec"><h2>Мої хобі</h2><span class="m sm">журнал, сезон, місця</span></div>
+    <div class="chips scroll" id="hobrow"></div>
     <div class="sec"><h2>Швидкий старт</h2></div>
     <div class="grid2" id="quick"></div>
     <div class="sec"><h2>Збережені маршрути</h2></div>
@@ -94,15 +97,18 @@
   <!-- Мапа -->
   <section class="view" id="v-map" aria-label="Мапа">
     <header class="top"><h1>Мапа <span class="m">місць</span></h1><button class="ibtn" id="locate" aria-label="Показати, де я"></button></header>
-    <div class="chips scroll" id="map-f" style="margin-bottom:12px"></div>
-    <div class="mapw tall" id="map-all-w"><div class="map" id="map-all"></div></div>
+    <div class="chips scroll" id="map-f" style="margin-bottom:10px"></div>
+    <div class="chips scroll" style="margin-bottom:12px"><button class="chip" id="mb-home"></button><button class="chip" id="mb-trails" aria-pressed="false"></button><button class="chip" id="mb-rec"></button></div>
+    <div class="mapw tall" id="map-all-w"><div class="map" id="map-all"></div><div class="rec card hide" id="rec"></div></div>
+    <p class="sm m" id="map-osm" style="margin:10px 4px 0"></p><p class="sm m" id="map-count" style="margin:2px 4px 0"></p>
   </section>
 
   <!-- Місця -->
   <section class="view" id="v-places" aria-label="Місця">
     <header class="top"><h1>Місця <span class="m">з бази</span></h1></header>
     <input type="text" id="q" placeholder="Пошук: озеро, замок, гриби…" aria-label="Пошук місць" style="margin-bottom:12px" enterkeyhint="search">
-    <div class="chips scroll" id="reg-f" style="margin-bottom:12px"></div>
+    <div class="chips scroll" id="reg-f" style="margin-bottom:8px"></div>
+    <p class="sm m" id="pl-src" style="margin:0 4px 12px"></p>
     <div class="stack" id="plist"></div>
   </section>
 
@@ -114,6 +120,10 @@
     <div class="stack" id="favs"></div>
     <div class="sec"><h2>Штампи</h2><span class="m sm" id="stamp-n"></span></div>
     <div class="stamps" id="stamps"></div>
+    <div class="sec"><h2>Мої треки</h2></div>
+    <div class="stack" id="tracks"></div>
+    <div class="sec"><h2>Мої записи</h2></div>
+    <div class="chips" id="notes-sum"></div>
     <div class="sec"><h2>Щоденник</h2></div>
     <div class="stack" id="diary"></div>
   </section>
@@ -127,7 +137,11 @@
       <label class="f">Кому повідомляти про поїздки<input type="text" id="p-contact" placeholder="Напр.: мама"></label>
       <div class="f"><span>Транспорт за замовчуванням</span><div class="seg" id="p-mode" role="group" aria-label="Транспорт за замовчуванням"></div></div>
     </div>
-    <div class="sec"><h2>Про версію 1.0</h2></div>
+    <div class="sec"><h2>Мій дім</h2></div>
+    <div class="card stack" id="p-homept"></div>
+    <div class="sec"><h2>Мої хобі</h2></div>
+    <div class="card"><div class="chips" id="p-hob"></div></div>
+    <div class="sec"><h2>Про застосунок</h2></div>
     <div class="card stack" id="about"></div>
   </section>
 
@@ -138,7 +152,9 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
 <script src="data.js"></script>
+<script src="osm.js"></script>
 <script src="app.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
