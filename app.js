@@ -332,7 +332,8 @@ function narrative(v) {
 }
 
 /* ---------- фото з Wikimedia Commons (лише вільні ліцензії, з підписом) ---------- */
-const PKEY = 'vyhidni.photos.v3';
+const PKEY = 'vyhidni.photos.v4';
+const BADIMG = /flag|prapor|прапор|герб|gerb|coat_of_arms|_v_h\.|_vh\.|emblem|logo|locator|location_map|map_|_map|карта|мапа|схема|scheme|seal|печатк/i;
 let PH = {}; try { PH = JSON.parse(localStorage.getItem(PKEY) || '{}'); } catch (e) {}
 const phInflight = {};
 const strip = h => { const d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').replace(/\s+/g, ' ').trim(); };
@@ -343,7 +344,7 @@ function getPhoto(p) {
   return phInflight[p.id] = phQueue(async () => {
     let net = false;
     const tmo = ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
-    const getJ = async url => { const r = await fetch(url, { signal: tmo(7000) }); if (!r.ok) throw 'http'; return r.json(); };
+    const getJ = async url => { const r = await fetch(url, { signal: tmo(7000) }); if (!r.ok) throw (r.status === 404 ? 'http' : 'net'); return r.json(); };
     const fileOf = async (lang, title) => { try { const sj = await getJ(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`); const o = sj.originalimage && sj.originalimage.source; if (!o && sj.wikibase_item && !p.wd) p.wd = sj.wikibase_item; return o ? decodeURIComponent(o.split('?')[0].split('#')[0].split('/').pop()) : null; } catch (e) { if (e !== 'http') net = true; return null; } };
     const info = async (file, near) => {
       try {
@@ -351,7 +352,7 @@ function getPhoto(p) {
         const pg = Object.values((cj.query && cj.query.pages) || {})[0]; const ii = pg && pg.imageinfo && pg.imageinfo[0]; if (!ii) return null;
         const md = ii.extmetadata || {}; const lic = md.LicenseShortName ? strip(md.LicenseShortName.value) : '';
         if (!lic || /fair|non-free|невільн/i.test(lic)) return null;
-        if (!/\.(jpe?g|png|webp)$/i.test(file)) return null;
+        if (!/\.(jpe?g|png|webp)$/i.test(file) || BADIMG.test(file)) return null;
         return { src: ii.thumburl || ii.url, href: ii.descriptionurl, author: md.Artist ? strip(md.Artist.value).slice(0, 60) : 'автор невідомий', lic, near: !!near };
       } catch (e) { net = true; return null; }
     };

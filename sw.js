@@ -1,4 +1,4 @@
-const C = 'vyhidni-v15';
+const C = 'vyhidni-v16';
 const T = 'vyhidni-tiles';
 const TMAX = 4000;
 let puts = 0;

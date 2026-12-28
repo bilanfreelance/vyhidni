@@ -4,27 +4,27 @@
   const D = window.APP_DATA;
   const A = (o) => Object.assign({ months: [1,2,3,4,5,6,7,8,9,10,11,12], stay: 1.5, legal: [], access: 'asphalt' }, o);
   D.places.push(
-    A({ id: 'zhydychyn', wiki: 'Жидичинський монастир', name: 'Жидичинський монастир', region: 'volyn', lat: 50.8185, lon: 25.3515, type: 'church', hobbies: ['history', 'views'], stay: 1,
+    A({ id: 'zhydychyn', wiki: 'Жидичинський Свято-Миколаївський монастир', name: 'Жидичинський монастир', region: 'volyn', lat: 50.8097, lon: 25.3051, type: 'church', hobbies: ['history', 'views'], stay: 1,
       fact: 'Один із найдавніших монастирів Волині, на березі Стиру за 12 км від Луцька.', tip: 'Дорога з Луцька зручна для велосипеда, біля монастиря гарний вид на річку.' }),
-    A({ id: 'pisochne', wiki: 'Пісочне (озеро, Шацький район)', name: 'Озеро Пісочне', region: 'volyn', lat: 51.467, lon: 23.935, type: 'lake', hobbies: ['swim', 'fishing', 'camp'], months: [5,6,7,8,9], stay: 2.5, legal: ['reserve'],
+    A({ id: 'pisochne', wiki: 'Пісочне озеро (Шацька селищна громада)', name: 'Озеро Пісочне', region: 'volyn', lat: 51.5708, lon: 23.9167, type: 'lake', hobbies: ['swim', 'fishing', 'camp'], months: [5,6,7,8,9], stay: 2.5, legal: ['reserve'],
       fact: 'Невелике озеро з піщаним дном поруч із Шацьком. Вода прогрівається раніше, ніж у Світязі.', tip: 'Влітку тут людно, тож на світанку найспокійніше.' }),
-    A({ id: 'pulemetske', wiki: 'Пулемецьке', name: 'Пулемецьке озеро', region: 'volyn', lat: 51.585, lon: 23.775, type: 'lake', hobbies: ['swim', 'fishing', 'camp', 'stars'], months: [5,6,7,8,9], stay: 2.5, legal: ['border', 'reserve'], access: 'gravel',
+    A({ id: 'pulemetske', wiki: 'Пулемецьке озеро', name: 'Пулемецьке озеро', region: 'volyn', lat: 51.5231, lon: 23.738, type: 'lake', hobbies: ['swim', 'fishing', 'camp', 'stars'], months: [5,6,7,8,9], stay: 2.5, legal: ['border', 'reserve'], access: 'gravel',
       fact: 'Друге за розміром озеро Шацької групи, з широкими піщаними пляжами й соснами.', tip: 'Близько кордону: май паспорт і не сходь із доріг.' }),
-    A({ id: 'klevan', wiki: 'Тунель кохання', name: 'Тунель кохання', region: 'centre', lat: 50.7508, lon: 26.0454, type: 'sight', hobbies: ['views', 'hike'], months: [4,5,6,7,8,9,10], stay: 1, best: { views: [5, 6] },
+    A({ id: 'klevan', wiki: 'Тунель кохання', name: 'Тунель кохання', region: 'centre', lat: 50.7509, lon: 26.0461, type: 'sight', hobbies: ['views', 'hike'], months: [4,5,6,7,8,9,10], stay: 1, best: { views: [5, 6] },
       fact: 'Зелений коридор із дерев над вузькоколійкою біля Клевані.', tip: 'Колією й досі ходить потяг: тримайся збоку й звільняй шлях.' }),
-    A({ id: 'dubno', wiki: 'Дубенський замок', name: 'Дубенський замок', region: 'centre', lat: 50.4136, lon: 25.7488, type: 'castle', hobbies: ['history'], legal: ['fee'],
+    A({ id: 'dubno', wiki: 'Дубенський замок', name: 'Дубенський замок', region: 'centre', lat: 50.4194, lon: 25.7483, type: 'castle', hobbies: ['history'], legal: ['fee'],
       fact: 'Замок князів Острозьких над Іквою з бастіонами й підземеллями.', tip: 'Усередині музей, у сезон бувають історичні фестивалі.' }),
-    A({ id: 'tarakaniv', wiki: 'Тараканівський форт', name: 'Тараканівський форт', region: 'centre', lat: 50.3667, lon: 25.6888, type: 'castle', hobbies: ['history', 'views'], access: 'gravel', stay: 1.5, legal: ['danger'],
+    A({ id: 'tarakaniv', wiki: 'Форт-застава Дубно', name: 'Тараканівський форт', region: 'centre', lat: 50.3631, lon: 25.7161, type: 'castle', hobbies: ['history', 'views'], access: 'gravel', stay: 1.5, legal: ['danger'],
       fact: 'Покинутий форт XIX століття з довгими галереями. Улюблене місце фотографів.', tip: 'Руїни без огорожі: не лізь на стіни й у підземелля без провідника.' }),
     A({ id: 'ostroh', wiki: 'Острозький замок', name: 'Острозький замок', region: 'centre', lat: 50.3295, lon: 26.5163, type: 'castle', hobbies: ['history', 'views'], legal: ['fee'],
       fact: 'Родове гніздо князів Острозьких на високому пагорбі над Вілією.', tip: 'Поруч Острозька академія, варто пройтися містом.' }),
     A({ id: 'mezhyrich', wiki: 'Межиріцький монастир', name: 'Межиріцький монастир', region: 'centre', lat: 50.318, lon: 26.574, type: 'church', hobbies: ['history'], stay: 1,
       fact: 'Монастир-фортеця з мурами й вежами за кілька кілометрів від Острога.', tip: 'Діючий монастир: зважай на одяг і правила.' }),
-    A({ id: 'plyasheva', wiki: 'Поле Берестецької битви', name: 'Козацькі могили', region: 'centre', lat: 50.383, lon: 25.288, type: 'museum', hobbies: ['history'], legal: ['fee'],
+    A({ id: 'plyasheva', wiki: 'Національний історико-меморіальний заповідник «Поле Берестецької битви»', name: 'Козацькі могили', region: 'centre', lat: 50.3492, lon: 25.1942, type: 'museum', hobbies: ['history'], legal: ['fee'],
       fact: 'Меморіальний заповідник на місці Берестецької битви 1651 року.', tip: 'Музей і церква на острові, закладай близько двох годин.' }),
-    A({ id: 'kolky', wiki: 'Колки (смт)', name: 'Стир біля Колок', region: 'volyn', lat: 51.098, lon: 25.705, type: 'river', hobbies: ['fishing', 'swim', 'camp'], months: [5,6,7,8,9,10], stay: 2.5, access: 'gravel', legal: ['spawn'],
+    A({ id: 'kolky', wiki: 'Колки (селище)', name: 'Стир біля Колок', region: 'volyn', lat: 51.0967, lon: 25.678, type: 'river', hobbies: ['fishing', 'swim', 'camp'], months: [5,6,7,8,9,10], stay: 2.5, access: 'gravel', legal: ['spawn'],
       fact: 'Широкий Стир із піщаними берегами й заплавними луками.', tip: 'Навесні діє нерестова заборона, перевір дати перед риболовлею.' }),
-    A({ id: 'st-miklosh', wiki: 'Замок Сент-Міклош', name: 'Замок Сент-Міклош', region: 'zak', lat: 48.4806, lon: 22.8306, type: 'castle', hobbies: ['history'], legal: ['fee'],
+    A({ id: 'st-miklosh', wiki: 'Чинадіївський замок', name: 'Замок Сент-Міклош', region: 'zak', lat: 48.4847, lon: 22.8308, type: 'castle', hobbies: ['history'], legal: ['fee'],
       fact: 'Замок-палац у Чинадієві з ровом і кутовими вежами.', tip: 'Невеликий, вистачить години.' })
   );
 

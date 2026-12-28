@@ -521,4 +521,4 @@ $('#ask-spk').onclick = () => { S.askSpeak = !S.askSpeak; save(); vib(); if (!S.
 }
 })();
 /* нові розділи з'являються одразу, навіть якщо застосунок уже відмалювався */
-try { if (typeof cur !== 'undefined' && cur) show(cur, false); } catch (e) {}
+try { const h0 = location.hash.slice(1); if (VIEWS.includes(h0) && h0 !== cur) show(h0, false); else if (typeof cur !== 'undefined' && cur) show(cur, false); } catch (e) {}
