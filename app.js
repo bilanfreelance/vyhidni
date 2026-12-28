@@ -19,6 +19,11 @@ const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 
 
 /* ---------- іконки ---------- */
 const P = {
+  tree: '<path d="M12 3l-5 7h3l-4 6h12l-4-6h3z"/><path d="M12 16v5"/>',
+  fire: '<path d="M12 3c1 3 4 4.5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z"/><path d="M5 21h14"/>',
+  hut: '<path d="M3 12l9-8 9 8"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>',
+  eye: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  fall: '<path d="M4 4h16"/><path d="M8 4v9M12 4v12M16 4v9"/><path d="M5 20c2-2 4-2 7 0s5 2 7 0"/>',
   home: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
   map: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
   pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -63,7 +68,7 @@ const P = {
   swipe: '<path d="M4 12h16M15 7l5 5-5 5"/>'
 };
 const I = (n, w) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 1.7}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || P.pin}</svg>`;
-const TYPE_ICON = { camp: 'tent', shelter: 'home', picnic: 'tent', viewpoint: 'mountain', spring: 'drop', beach: 'wave', fishing: 'fish', ski: 'snow', monument: 'castle', reserve: 'spark', lake: 'wave', river: 'fish', water: 'drop', forest: 'mushroom', castle: 'castle', church: 'church', museum: 'museum', mountain: 'mountain', meadow: 'spark', spa: 'drop', sight: 'pin' };
+const TYPE_ICON = { camp: 'tent', shelter: 'hut', picnic: 'fire', viewpoint: 'eye', spring: 'drop', beach: 'sun', fishing: 'fish', ski: 'snow', monument: 'castle', reserve: 'spark', lake: 'wave', river: 'fish', water: 'fall', forest: 'tree', castle: 'castle', church: 'church', museum: 'museum', mountain: 'mountain', meadow: 'spark', spa: 'drop', sight: 'star' };
 const TYPE_BG = {
   camp: 'linear-gradient(150deg,#7d8a4c,#2b3510)', shelter: 'linear-gradient(150deg,#6f6146,#2a2418)', picnic: 'linear-gradient(150deg,#a9b577,#55662a)', viewpoint: 'linear-gradient(150deg,#BCC388,#43511C)', spring: 'linear-gradient(150deg,#9db3be,#4F6B7A)', beach: 'linear-gradient(150deg,#e1d7b8,#9a8c5f)', fishing: 'linear-gradient(150deg,#8aa3b2,#3c5563)', ski: 'linear-gradient(150deg,#c9d6df,#5F7F99)', monument: 'linear-gradient(150deg,#4a4a46,#151514)', reserve: 'linear-gradient(150deg,#6f7f35,#1e2609)',
   lake: 'linear-gradient(150deg,#BCC388,#5d6d2c)', river: 'linear-gradient(150deg,#a9b577,#43511C)', water: 'linear-gradient(150deg,#cdd3a6,#6c7b39)',
@@ -73,6 +78,9 @@ const TYPE_BG = {
 };
 const TYPE_PIN = { camp: '#56663A', shelter: '#6F6146', picnic: '#7d8a4c', viewpoint: '#43511C', spring: '#4F6B7A', beach: '#9a8c5f', fishing: '#4F6B7A', ski: '#5F7F99', monument: '#141414', reserve: '#2b3510', lake: '#6f7f35', river: '#43511C', water: '#8c9a52', forest: '#2b3510', mountain: '#55652a', meadow: '#9aa65f', castle: '#141414', church: '#141414', museum: '#141414', spa: '#8c9a52', sight: '#141414' };
 const HCOL = { mushrooms: '#A8681C', berries: '#8A3F5C', fishing: '#4F6B7A', swim: '#5A7C93', camp: '#56663A', stars: '#1F2A48', history: '#4A4540', views: '#43511C', hike: '#6F6146', offroad: '#6B4A2A', warm: '#A35A3A', ski: '#5F7F99' };
+const PIN_V = { camp: ['#43C46B', '#1E8A47'], shelter: ['#A78BFA', '#6D4AE0'], picnic: ['#FFA94D', '#E8590C'], viewpoint: ['#FFD43B', '#F08C00'], spring: ['#4DD4FF', '#1C8ED8'], beach: ['#FFD166', '#F4A20B'], fishing: ['#4C9BFF', '#1F5FD6'], ski: ['#8FE3FF', '#3BA7E0'], monument: ['#FF7A7A', '#D63A3A'], reserve: ['#7BD957', '#2E9E3A'], lake: ['#38C8F0', '#0E83C9'], river: ['#4C9BFF', '#1F5FD6'], water: ['#3EE0D0', '#0BA39A'], forest: ['#5BCB6F', '#1F7A3A'], castle: ['#FF6B6B', '#C92A2A'], church: ['#FFB347', '#E06A00'], museum: ['#D08CFF', '#9036D8'], mountain: ['#B197FC', '#6741D9'], meadow: ['#C0EB75', '#74B816'], spa: ['#FF8FA3', '#E64980'], sight: ['#FF6FAE', '#D6336C'] };
+const pinGrad = t => { const v = PIN_V[t] || ['#9BC53D', '#4D7C0F']; return `linear-gradient(145deg,${v[0]},${v[1]})`; };
+const pinMain = t => (PIN_V[t] || ['', '#4D7C0F'])[1];
 const pinColor = p => HCOL[p.hobbies[0]] || TYPE_PIN[p.type] || '#43511C';
 const HOB = Object.fromEntries(D.hobbies.map(h => [h.id, h]));
 const PL = Object.fromEntries(D.places.map(p => [p.id, p]));
@@ -396,13 +404,30 @@ async function loadElevation(r) {
 
 /* ---------- мапа ---------- */
 let tilesOk = null; const maps = {};
+const MAP_STYLES = {
+  bright: { name: 'Яскрава', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', o: { maxZoom: 19, attribution: '© OpenStreetMap' } },
+  bike: { name: 'Вело', url: 'https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png', o: { subdomains: 'abc', maxZoom: 19, attribution: '© OpenStreetMap · CyclOSM' } },
+  topo: { name: 'Рельєф', url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', o: { subdomains: 'abc', maxZoom: 17, attribution: '© OpenStreetMap · OpenTopoMap (CC-BY-SA)' } }
+};
+const mapStyle = () => MAP_STYLES[S.mapStyle] ? S.mapStyle : 'bright';
+function setMapStyle(k) {
+  if (!MAP_STYLES[k]) return; S.mapStyle = k; save();
+  Object.values(maps).forEach(m => { if (!m || !m._vyTiles) return; const st = MAP_STYLES[k]; const nl = L.tileLayer(st.url, st.o); try { m.removeLayer(m._vyTiles); } catch (e) {} nl.addTo(m); nl.bringToBack(); m._vyTiles = nl; });
+  renderMapStyleChips();
+}
+function renderMapStyleChips() {
+  const el = $('#map-style'); if (!el) return;
+  el.innerHTML = Object.entries(MAP_STYLES).map(([k, v]) => `<button class="chip ms-${k}" data-ms="${k}" aria-pressed="${mapStyle() === k}">${v.name}</button>`).join('');
+  el.querySelectorAll('[data-ms]').forEach(b => b.onclick = () => { vib(); setMapStyle(b.dataset.ms); });
+}
 function makeMap(el, cb) {
   if (!window.L) { el.innerHTML = '<div class="empty">Мапа не завантажилась. Перевір інтернет.</div>'; return null; }
   const m = L.map(el, { zoomControl: false, attributionControl: true, tap: true }).setView([49.6, 24.2], 7);
   L.control.zoom({ position: 'topright' }).addTo(m);
   m.attributionControl.setPrefix('');
   if (tilesOk !== false) {
-    const tl = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' });
+    const tl = L.tileLayer(MAP_STYLES[mapStyle()].url, MAP_STYLES[mapStyle()].o);
+    m._vyTiles = tl;
     let ok = false, bad = 0;
     tl.on('tileload', () => { ok = true; tilesOk = true; });
     tl.on('tileerror', () => { bad++; if (!ok && bad > 2) { tilesOk = false; if (m.hasLayer(tl)) m.removeLayer(tl); schem(el); } });
@@ -418,7 +443,7 @@ function schem(el) {
   const n = document.createElement('div'); n.className = 'mapnote'; n.textContent = 'Схема без підкладки: мапа не завантажилась';
   w.appendChild(n);
 }
-const pinIcon = (color, txt, d, home) => L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], html: `<div class="pin${home ? ' home' : ''}" style="background:${color};--d:${d || 0}ms">${txt || ''}</div>` });
+const pinIcon = (color, txt, d, home, type) => L.divIcon({ className: '', iconSize: [36, 44], iconAnchor: [18, 42], html: `<div class="vpin${home ? ' home' : ''}" style="--pg:${type ? pinGrad(type) : color};--d:${d || 0}ms"><span>${txt || ''}</span></div>` });
 function animateLine(line) {
   if (RM || !line || !line._path || !line._path.getTotalLength) return;
   try { const p = line._path, len = p.getTotalLength(); p.style.strokeDasharray = len; p.style.strokeDashoffset = len; p.classList.remove('route-line'); void p.getBoundingClientRect(); p.classList.add('route-line'); } catch (e) {}
@@ -475,9 +500,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
   addEventListener('scroll', () => {
     if (tick) return; tick = true;
     requestAnimationFrame(() => {
-      const y = scrollY; const nav = $('#nav');
-      if (nav) nav.classList.toggle('hide', y > ly + 6 && y > 160 && !$('#sheet').classList.contains('on'));
-      if (y < ly - 6 || y < 160) nav && nav.classList.remove('hide');
+      const y = scrollY;
       ly = y; tick = false;
       if (cur === 'home' && !RM) { const h = $('#hero .hills'); if (h && y < 500) h.style.transform = `translateY(${y * 0.18}px)`; }
     });
@@ -840,7 +863,7 @@ async function loadWeather(r, stops) {
 function drawRoute(m, r, st, stops) {
   const pts = [[st.lat, st.lon], ...stops.map(p => [p.lat, p.lon]), [st.lat, st.lon]];
   L.marker([st.lat, st.lon], { icon: pinIcon('#141414', I('home', 2), 0, true) }).addTo(m);
-  stops.forEach((p, i) => L.marker([p.lat, p.lon], { icon: pinIcon(pinColor(p), i + 1, 200 + i * 120) }).addTo(m).bindPopup(`<b>${esc(p.name)}</b><br>${esc(regLabel(p))}`));
+  stops.forEach((p, i) => L.marker([p.lat, p.lon], { icon: pinIcon(pinColor(p), i + 1, 200 + i * 120, false, p.type) }).addTo(m).bindPopup(`<b>${esc(p.name)}</b><br>${esc(regLabel(p))}`));
   let line;
   try { line = L.polyline(r.geom || pts, { color: '#43511C', weight: 4, opacity: .9, dashArray: r.geom ? null : '8 8' }).addTo(m); } catch (e) { return; }
   m.fitBounds(L.latLngBounds(pts).pad(0.18));
@@ -984,7 +1007,7 @@ function closeSheet() { const s = $('#sheet'); if (!s.classList.contains('on')) 
 /* ---------- мапа всіх ---------- */
 let mapF = 'all', allLayer = null, meMarker = null, homeMarker = null, trackLayer = null, showTracks = false, notesLayer = null, mapWired = false, bboxBusy = false;
 const clusterGroup = () => (L.markerClusterGroup ? L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 48, spiderfyOnMaxZoom: true, chunkedLoading: true,
-  iconCreateFunction: c => { const n = c.getChildCount(); const sz = n < 10 ? 38 : n < 100 ? 46 : 54; return L.divIcon({ className: '', iconSize: [sz, sz], html: `<div class="clu" style="width:${sz}px;height:${sz}px">${n}</div>` }); } }) : L.layerGroup());
+  iconCreateFunction: c => { const n = c.getChildCount(); const sz = n < 10 ? 42 : n < 100 ? 50 : 58; const cnt = {}; c.getAllChildMarkers().forEach(mk => { const k = mk.options.pc || '#4D7C0F'; cnt[k] = (cnt[k] || 0) + 1; }); const tot = Object.values(cnt).reduce((a, b) => a + b, 0) || 1; let acc = 0; const seg = Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([k, v]) => { const a0 = acc / tot * 360; acc += v; return `${k} ${a0}deg ${acc / tot * 360}deg`; }).join(','); return L.divIcon({ className: '', iconSize: [sz, sz], html: `<div class="clu" style="width:${sz}px;height:${sz}px;--ring:conic-gradient(${seg})"><b>${n}</b></div>` }); } }) : L.layerGroup());
 function mapList() {
   return allPlaces().filter(p => mapF === 'all' || (mapF === 'season' ? inSeason(p) : mapF === 'fav' ? S.favs.includes(p.id) : mapF === 'osm' ? !!p.osm : mapF === 'mine' ? false : p.hobbies.includes(mapF)));
 }
@@ -993,7 +1016,7 @@ function drawMapPlaces(fit) {
   if (allLayer) m.removeLayer(allLayer);
   const list = mapList();
   allLayer = clusterGroup();
-  list.forEach(p => allLayer.addLayer(L.marker([p.lat, p.lon], { icon: pinIcon(pinColor(p), I(TYPE_ICON[p.type], 2), 0), title: p.name }).on('click', () => openPlace(p.id))));
+  list.forEach(p => allLayer.addLayer(L.marker([p.lat, p.lon], { icon: pinIcon(pinColor(p), I(TYPE_ICON[p.type], 2.2), 0, false, p.type), title: p.name, pc: pinMain(p.type) }).on('click', () => openPlace(p.id))));
   allLayer.addTo(m);
   if (notesLayer) { m.removeLayer(notesLayer); notesLayer = null; }
   if (mapF === 'mine' || mapF === 'all') {
@@ -1052,7 +1075,8 @@ function renderMapAll() {
   $('#map-f').innerHTML = [['all', 'Усі'], ['season', 'У сезоні'], ['mine', 'Мої записи'], ['fav', 'Хочу туди'], ['osm', 'OpenStreetMap'], ...D.hobbies.map(h => [h.id, h.name])].map(([k, n]) => `<button class="chip ${HCOL[k] ? 'hc' : ''}" style="${HCOL[k] ? '--hc:' + HCOL[k] : ''}" data-mf="${k}" aria-pressed="${mapF === k}">${HOB[k] ? I(HOB[k].icon) : ''}${n}</button>`).join('');
   $$('#map-f [data-mf]').forEach(b => b.onclick = () => { mapF = b.dataset.mf; vib(); $$('#map-f [data-mf]').forEach(x => x.setAttribute('aria-pressed', x === b)); drawMapPlaces(true); });
   $('#locate').innerHTML = I('locate');
-  $('#locate').onclick = async () => { const g = await getGeo(true); if (!g || !maps.all) { toast('Не вдалося визначити, де ти. Дозволь доступ до геолокації'); return; } if (meMarker) maps.all.removeLayer(meMarker); meMarker = L.marker([g.lat, g.lon], { icon: pinIcon('#2f6fd6', '', 0) }).addTo(maps.all); maps.all.setView([g.lat, g.lon], 12); };
+  $('#locate').onclick = async () => { const g = await getGeo(true); if (!g || !maps.all) { toast('Не вдалося визначити, де ти. Дозволь доступ до геолокації'); return; } if (meMarker) maps.all.removeLayer(meMarker); meMarker = L.marker([g.lat, g.lon], { icon: L.divIcon({ className: '', iconSize: [20, 20], iconAnchor: [10, 10], html: '<div class="me"></div>' }), zIndexOffset: 1500 }).addTo(maps.all); maps.all.setView([g.lat, g.lon], 12); };
+  renderMapStyleChips();
   $('#mb-home').innerHTML = `${I('home')} ${S.homePt ? 'Перенести дім' : 'Мій дім'}`;
   $('#mb-trails').setAttribute('aria-pressed', showTracks);
   $('#mb-trails').innerHTML = `${I('track')} Ґрунтовки й стежки`;

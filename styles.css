@@ -216,7 +216,9 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .mapw.tall{height:calc(100vh - 250px);min-height:380px}
 .mapw .map{position:absolute;inset:0}
 .leaflet-container{background:#E7E9DE!important;font-family:inherit!important}
-.leaflet-tile-pane{filter:grayscale(.9) sepia(.18) brightness(1.05) contrast(.9)}
+/* кольорова підкладка без фільтрів: фільтр давав білі шви між плитками */
+.leaflet-tile-pane{filter:saturate(1.08)}
+.leaflet-tile{outline:1px solid transparent}
 .schem .leaflet-container{background:#E7E9DE radial-gradient(#cfd3bf 1px,transparent 1.2px) 0 0/22px 22px!important}
 .leaflet-control-zoom{border:0!important;box-shadow:none!important}
 .leaflet-control-zoom a{width:40px!important;height:40px!important;line-height:40px!important;border-radius:50%!important;margin-bottom:6px;border:0!important;box-shadow:0 2px 8px rgba(0,0,0,.12)}
@@ -325,7 +327,8 @@ html.night .sheet .bd{background:rgba(0,0,0,.7)}
 
 #picks{grid-auto-columns:78%}
 
-.clu{border-radius:50%;background:rgba(20,20,20,.86);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;border:3px solid var(--sage);box-shadow:0 4px 14px rgba(0,0,0,.25);animation:drop .45s var(--spring) both}
+.clu{border-radius:50%;background:var(--ring,conic-gradient(#9BC53D 0 360deg));padding:4px;box-shadow:0 6px 16px rgba(0,0,0,.28);animation:drop .45s var(--spring) both;display:grid}
+.clu b{display:grid;place-items:center;border-radius:50%;background:#fff;color:#141414;font-weight:800;font-size:15px;letter-spacing:-.02em}
 .marker-cluster-anim .leaflet-marker-icon,.marker-cluster-anim .leaflet-marker-shadow{transition:transform .3s ease-out,opacity .3s ease-in}
 .rec{position:absolute;left:10px;right:10px;bottom:10px;z-index:600;display:grid;gap:12px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.2);animation:rise .4s var(--ease)}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
@@ -358,3 +361,17 @@ html.night .sheet .bd{background:rgba(0,0,0,.7)}
 .obhob .htile{min-height:96px;border:2px solid transparent;transition:border-color .25s,transform .2s var(--ease),background .25s}
 .obhob .htile.sel{border-color:var(--hc);background:color-mix(in srgb,var(--hc) 10%,#fff)}
 .obhob .htile.sel .hi{animation:drop .5s var(--spring)}
+
+/* яскраві піни-краплі: колір і градієнт за типом місця */
+.vpin{position:relative;width:36px;height:36px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);background:var(--pg);border:2.5px solid #fff;box-shadow:0 6px 14px rgba(0,0,0,.28),inset 0 -6px 10px rgba(0,0,0,.12),inset 0 4px 8px rgba(255,255,255,.35);display:grid;place-items:center;animation:vdrop .6s var(--spring) both;animation-delay:var(--d,0ms);margin-top:2px}
+.vpin span{transform:rotate(45deg);display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.vpin .i{width:17px;height:17px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.vpin.home{--pg:linear-gradient(145deg,#3a3a3a,#0d0d0d)!important}
+.vpin::after{content:'';position:absolute;left:-2px;bottom:-2px;width:8px;height:8px;border-radius:50%;background:rgba(0,0,0,.18);filter:blur(2px);transform:translate(-6px,6px)}
+.leaflet-marker-icon:hover .vpin,.leaflet-marker-icon:focus .vpin{transform:rotate(-45deg) scale(1.12)}
+@keyframes vdrop{from{opacity:0;transform:rotate(-45deg) translate(10px,-14px) scale(.5)}to{opacity:1;transform:rotate(-45deg)}}
+.pin{background-image:linear-gradient(145deg,rgba(255,255,255,.28),rgba(0,0,0,.12))}
+.mstyle .chip[aria-pressed=true].ms-bright{background:linear-gradient(135deg,#43C46B,#1F5FD6);color:#fff}
+.mstyle .chip[aria-pressed=true].ms-bike{background:linear-gradient(135deg,#FFA94D,#D6336C);color:#fff}
+.mstyle .chip[aria-pressed=true].ms-topo{background:linear-gradient(135deg,#B197FC,#1E8A47);color:#fff}
+@media (prefers-reduced-motion:reduce){.vpin{animation:none}}
