@@ -1,5 +1,3 @@
-{
-'use strict';
 const D = window.APP_DATA;
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -524,6 +522,7 @@ function show(v, push = true) {
   const dir = cur === null ? '' : navIdx(v) >= navIdx(cur) ? 'fwd' : 'bwd';
   if (v !== cur && cur) prev = cur;
   cur = v;
+  document.body.classList.toggle('asking', v === 'ask');
   $$('.view').forEach(x => { const on = x.id === 'v-' + v; x.classList.toggle('on', on); x.classList.remove('fwd', 'bwd'); if (on && dir && !RM) { void x.offsetWidth; x.classList.add(dir); } });
   const ai = NAV.findIndex(n => n[0] === v || (v === 'route' && n[0] === 'plan'));
   $$('#nav button').forEach((b, i) => { if (i === ai) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -546,14 +545,14 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 /* свайп між вкладками */
 {
   let sx = 0, sy = 0, st = 0, ok = false;
-  const blocked = el => el.closest('.istage,.hmapw,.mapw,.chips.scroll,.vcar,.seg,input,textarea,select,.sheet,.swipe,.ob,.leaflet-container');
+  const blocked = el => el.closest('.ccar,.askbar,.calc,.istage,.hmapw,.mapw,.chips.scroll,.vcar,.seg,input,textarea,select,.sheet,.swipe,.ob,.leaflet-container');
   document.addEventListener('touchstart', e => { if (e.touches.length !== 1) { ok = false; return; } const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); ok = !blocked(e.target) && sx > 24 && sx < innerWidth - 24; }, { passive: true });
   document.addEventListener('touchend', e => {
     if (!ok) return; ok = false;
     const t = e.changedTouches[0]; const dx = t.clientX - sx, dy = t.clientY - sy;
     if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2 || Date.now() - st > 650) return;
     const i = NAV.findIndex(n => n[0] === cur);
-    if (cur === 'route' || cur === 'profile' || cur === 'ideas') { if (dx > 0) { vib(); show(prev && prev !== cur ? prev : 'home'); } return; }
+    if (cur === 'route' || cur === 'profile' || cur === 'ideas' || cur === 'routes' || cur === 'ask') { if (dx > 0) { vib(); show(prev && prev !== cur ? prev : 'home'); } return; }
     if (i < 0) return;
     const j = i + (dx < 0 ? 1 : -1); if (j < 0 || j >= NAV.length) return;
     vib(); show(NAV[j][0]);
@@ -995,9 +994,12 @@ function recompute(r) {
   const st = routeStart(r); const stops = r.stops.map(s => getP(s.id));
   const tm = timeOf(r.opts, st, stops);
   Object.assign(r, { km: tm.km, drive: tm.drive, stay: tm.stay, surf: tm.surf, legs: tm.legs, real: false, geom: null });
+  applyLoop(r);
   const w = new Set(); stops.forEach(p => p.legal.forEach(x => w.add(x))); if (r.opts.mode === 'car' && stops.some(p => p.access === 'dirt')) w.add('_cardirt'); if (stops.some(p => p.access === 'foot')) w.add('_foot');
   r.warns = [...w];
 }
+/* петля на місці (наприклад, лісом): додається до кілометрів і часу готового маршруту */
+function applyLoop(r) { if (!r.loop) return; const md = MODES[r.opts.mode]; r.km += r.loop; r.drive += r.loop * 0.7 / md.v.dirt + r.loop * 0.3 / md.v.gravel; r.surf.dirt += r.loop * 0.7; r.surf.gravel += r.loop * 0.3; }
 const routeStart = r => r.opts.pt ? { ...r.opts.pt } : r.opts.geo ? { ...r.opts.geo, name: 'Твоє місце', gen: 'твого місця' } : ST[r.opts.from];
 
 /* ---------- маршрут ---------- */
@@ -1114,17 +1116,18 @@ async function realRoute(r, pts, line) {
   const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 9000);
   const rid = r.id, sig = r.stops.map(s => s.id).join(',');
   try {
-    const res = await fetch(`https://routing.openstreetmap.de/${prof}/route/v1/driving/${coords}?overview=full&geometries=geojson`, { signal: ctl.signal });
+    const res = await fetch(`https://routing.openstreetmap.de/${prof}/route/v1/driving/${coords}?overview=full&geometries=geojson&steps=true`, { signal: ctl.signal });
     const j = await res.json(); clearTimeout(to);
     if (!j.routes || !j.routes[0]) throw 0;
     if (ROUTE !== r || r.id !== rid || r.stops.map(s => s.id).join(',') !== sig) return;
     const rt = j.routes[0];
     r.geom = rt.geometry.coordinates.map(c => [c[1], c[0]]);
+    try { if (typeof navSteps === 'function') r.steps = navSteps(rt); } catch (e) {}
     const km = rt.distance / 1000; const k = km / (r.km || km);
     const md = MODES[r.opts.mode];
     ['asphalt', 'gravel', 'dirt'].forEach(x => r.surf[x] *= k);
     r.legs = rt.legs.map((l, i) => { const lk = l.distance / 1000; const old = r.legs[i]; const h = old && old.km ? old.h * lk / old.km : lk / md.v.asphalt; return { km: lk, h }; });
-    r.km = km; r.drive = r.legs.reduce((a, b) => a + b.h, 0); r.real = true;
+    r.km = km; r.drive = r.legs.reduce((a, b) => a + b.h, 0); r.real = true; applyLoop(r);
     line.setLatLngs(r.geom); line.setStyle({ dashArray: null }); animateLine(line);
     if (S.saved.some(x => x.id === r.id) || S.last === r) save();
     if (cur === 'route') renderRouteBody(false);
@@ -1695,4 +1698,3 @@ if (S.last) ROUTE = S.last;
 show(location.hash.slice(1) || 'home', false);
 if (!S.onboarded) setTimeout(onboarding, RM ? 0 : 450);
 if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) { addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); }
-}

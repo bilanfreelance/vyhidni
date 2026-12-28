@@ -27,7 +27,7 @@
   <section class="view" id="v-home" aria-label="Головна">
     <header class="top hhdr">
       <div><div class="row hb"><img class="hlogo" src="logo.svg" alt="Вихідні" width="26" height="26"><p class="hdate" id="h-date"></p></div><h1 class="sr" id="h-greet"></h1></div>
-      <div class="row"><button class="ibtn press" id="b-night" aria-label="Темна тема"></button><button class="ibtn press dkb" data-go="profile" aria-label="Профіль" id="b-prof"></button></div>
+      <div class="row"><button class="ibtn press" id="b-ask" data-go="ask" aria-label="Помічник"></button><button class="ibtn press" id="b-night" aria-label="Темна тема"></button><button class="ibtn press dkb" data-go="profile" aria-label="Профіль" id="b-prof"></button></div>
     </header>
     <div id="trip-active"></div>
     <div class="dash" id="dash"></div>
@@ -39,10 +39,13 @@
       <div class="hroute" id="hroute"></div>
     </div>
     <button class="ideas-t press" id="ideas-t" data-go="ideas"></button>
+    <div class="sec"><h2>Готові маршрути</h2><button class="link" data-go="routes">Усі</button></div>
+    <div class="ccar" id="h-cols"></div>
     <div class="sec"><h2>Чим займемось</h2><span class="m sm">хобі й сезони</span></div>
     <div class="bento" id="hobrow"></div>
     <div class="sec"><h2>Зараз у сезоні</h2><span class="m sm" id="season-month"></span></div>
     <div class="chips scroll" id="season"></div>
+    <div id="h-tip"></div>
     <div class="sec"><h2>Збережені маршрути</h2></div>
     <div class="stack" id="saved"></div>
     <div class="sec"><h2>Варто побачити</h2><button class="link" data-go="places">Усі місця</button></div>
@@ -53,6 +56,23 @@
   <section class="view" id="v-ideas" aria-label="Ідеї">
     <header class="top"><button class="ibtn" data-back aria-label="Назад" id="b-back3"></button><h3>Ідеї на вихідні</h3><span class="m sm" id="id-hint">← пропустити · зберегти →</span></header>
     <div class="istage" id="istage"></div>
+  </section>
+
+  <!-- ГОТОВІ МАРШРУТИ -->
+  <section class="view" id="v-routes" aria-label="Готові маршрути">
+    <header class="top"><button class="ibtn" data-back aria-label="Назад" id="b-back4"></button><h3>Готові маршрути</h3><span style="width:46px"></span></header>
+    <div class="ccar" id="rr-cols"></div>
+    <div class="chips scroll" id="rr-f" style="margin:14px 0 6px"></div>
+    <p class="sm m" id="rr-n" style="margin:4px 4px 12px"></p>
+    <div class="stack" id="rr-list"></div>
+  </section>
+
+  <!-- ПОМІЧНИК -->
+  <section class="view" id="v-ask" aria-label="Помічник">
+    <header class="top askhdr"><button class="ibtn" data-back aria-label="Назад" id="b-back5"></button><div class="askh"><b>Помічник</b><span class="sm m">працює прямо в телефоні</span></div><div class="row"><button class="ibtn press" id="ask-spk" aria-label="Читати відповіді вголос"></button><button class="ibtn press" id="ask-clr" aria-label="Очистити розмову"></button></div></header>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <div class="askbar"><div class="chips scroll" id="ask-chips"></div>
+      <form id="ask-f" class="askin" autocomplete="off"><button type="button" class="ibtn press" id="ask-mic" aria-label="Сказати голосом"></button><label class="sr" for="ask-q">Запитання</label><input id="ask-q" placeholder="Погода, маршрут, гриби, вода…" enterkeyhint="send" maxlength="300"><button class="ibtn press dkb" id="ask-go" aria-label="Надіслати"></button></form></div>
   </section>
 
   <!-- Планувальник -->
@@ -74,6 +94,8 @@
       <div class="chips" id="wish-ex"></div>
       <div class="sec" style="margin-top:4px"><h2>Або почни з готового</h2></div>
       <div class="grid2 presets" id="presets"></div>
+      <button type="button" class="btn ln press" data-go="routes" id="pl-rr">Готові маршрути з описом</button>
+      <button type="button" class="askcta press" data-go="ask"><span class="askcta-i">✦</span><span><b>Не знаєш, що обрати?</b><span class="sm m">Запитай помічника: погода, сезон, речі, вода</span></span></button>
       <details class="card more" id="pl-adv">
         <summary>Точніше налаштувати <span class="m sm" id="pl-adv-s"></span></summary>
         <div class="stack" style="margin-top:14px">
@@ -138,6 +160,8 @@
     <header class="top"><h1>Паспорт <span class="m">мандрівника</span></h1></header>
     <div class="card ol topo" id="pass-sum"></div>
     <div class="pdash" id="pass-dash"></div>
+    <div id="pass-badges"></div>
+    <div id="pass-spots"></div>
     <div class="sec"><h2>Хочу туди</h2></div>
     <div class="stack" id="favs"></div>
     <div class="sec"><h2>Штампи</h2><span class="m sm" id="stamp-n"></span></div>
@@ -176,8 +200,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
 <script src="data.js"></script>
+<script src="routes.js"></script>
 <script src="osm.js"></script>
 <script src="app.js"></script>
+<script src="extra.js"></script>
+<script src="ask.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
