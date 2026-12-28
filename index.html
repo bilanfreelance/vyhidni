@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#EFEFEC">
+<meta name="description" content="Опиши, чого хочеш на вихідних, і отримай маршрут із кілометрами, погодою, сезоном і заборонами. Волинь і Закарпаття.">
+<meta property="og:title" content="Вихідні: маршрути на вихідні по заходу України">
+<meta property="og:description" content="Гриби, озера, полонини, замки й зорі. Маршрут із кілометрами, погодою й заборонами за хвилину.">
+<meta property="og:image" content="og.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Вихідні: планувальник маршрутів</title>
 <meta name="claude:search" content="Мобільний вебзастосунок, що складає маршрути на вихідні по заходу України за побажаннями: гриби, риба, озера, кемпінг, зорі, замки, бездоріжжя. Людина обирає звідки їде, на чому, скільки днів і хобі, а планувальник пропонує три варіанти з кілометражем, зупинками, правовими попередженнями й експортом GPX. Світла тема з оливково-зеленими акцентами, великі заокруглені картки, мапа, паспорт відвіданих місць.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +25,7 @@
   <section class="view" id="v-home" aria-label="Головна">
     <header class="top">
       <div class="brand"><span class="logo" id="logo"></span><span>Вихідні</span></div>
-      <button class="ibtn" data-go="profile" aria-label="Профіль" id="b-prof"></button>
+      <div class="row"><button class="ibtn press" id="b-night" aria-label="Нічний режим для зір"></button><button class="ibtn press" data-go="profile" aria-label="Профіль" id="b-prof"></button></div>
     </header>
     <div class="card dk hero" id="hero"></div>
     <div id="trip-active"></div>
@@ -29,7 +36,7 @@
     <div class="sec"><h2>Збережені маршрути</h2></div>
     <div class="stack" id="saved"></div>
     <div class="sec"><h2>Варто побачити</h2><button class="link" data-go="places">Усі місця</button></div>
-    <div class="stack" id="picks"></div>
+    <div class="vcar" id="picks"></div>
   </section>
 
   <!-- Планувальник -->
@@ -56,6 +63,9 @@
         <div class="f" style="display:grid;gap:8px"><span class="m sm" style="font-weight:500">На чому</span>
           <div class="seg" id="mode" role="group" aria-label="Транспорт"></div>
         </div>
+        <div class="f"><span>Куди</span>
+          <div class="seg seg3" id="region" role="group" aria-label="Регіон"></div>
+        </div>
         <div>
           <label class="f" for="dirt" style="display:flex;gap:6px">Покриття: <span id="dirt-l" style="color:var(--ink)"></span></label>
           <input type="range" id="dirt" min="0" max="100" step="10" value="30">
@@ -66,7 +76,7 @@
         <span class="m sm" style="font-weight:500">Хобі й настрій</span>
         <div class="chips" id="hob"></div>
       </div>
-      <button class="btn" type="submit" id="go-plan"></button>
+      <button class="btn glow" type="submit" id="go-plan"></button>
       <p class="m sm" style="text-align:center">Планувальник обирає місця лише з перевіреної бази й враховує заборони. Демо-база: Волинь і Закарпаття.</p>
     </form>
     <div id="plan-out" class="stack" style="margin-top:18px"></div>
@@ -83,7 +93,7 @@
 
   <!-- Мапа -->
   <section class="view" id="v-map" aria-label="Мапа">
-    <header class="top"><h1>Мапа <span class="m">місць</span></h1></header>
+    <header class="top"><h1>Мапа <span class="m">місць</span></h1><button class="ibtn" id="locate" aria-label="Показати, де я"></button></header>
     <div class="chips scroll" id="map-f" style="margin-bottom:12px"></div>
     <div class="mapw tall" id="map-all-w"><div class="map" id="map-all"></div></div>
   </section>
@@ -91,7 +101,7 @@
   <!-- Місця -->
   <section class="view" id="v-places" aria-label="Місця">
     <header class="top"><h1>Місця <span class="m">з бази</span></h1></header>
-    <input type="text" id="q" placeholder="Пошук: озеро, замок, гриби…" aria-label="Пошук місць" style="margin-bottom:12px">
+    <input type="text" id="q" placeholder="Пошук: озеро, замок, гриби…" aria-label="Пошук місць" style="margin-bottom:12px" enterkeyhint="search">
     <div class="chips scroll" id="reg-f" style="margin-bottom:12px"></div>
     <div class="stack" id="plist"></div>
   </section>
@@ -99,8 +109,10 @@
   <!-- Паспорт -->
   <section class="view" id="v-passport" aria-label="Паспорт">
     <header class="top"><h1>Паспорт <span class="m">мандрівника</span></h1></header>
-    <div class="card ol" id="pass-sum"></div>
-    <div class="sec"><h2>Штампи</h2></div>
+    <div class="card ol topo" id="pass-sum"></div>
+    <div class="sec"><h2>Хочу туди</h2></div>
+    <div class="stack" id="favs"></div>
+    <div class="sec"><h2>Штампи</h2><span class="m sm" id="stamp-n"></span></div>
     <div class="stamps" id="stamps"></div>
     <div class="sec"><h2>Щоденник</h2></div>
     <div class="stack" id="diary"></div>
@@ -112,7 +124,8 @@
     <div class="card stack">
       <label class="f">Як до тебе звертатися<input type="text" id="p-name" placeholder="Ім'я"></label>
       <label class="f">Звідки зазвичай виїжджаєш<select id="p-home"></select></label>
-      <label class="f">Контакт для безпеки (ім'я)<input type="text" id="p-contact" placeholder="Напр.: мама"></label>
+      <label class="f">Кому повідомляти про поїздки<input type="text" id="p-contact" placeholder="Напр.: мама"></label>
+      <div class="f"><span>Транспорт за замовчуванням</span><div class="seg" id="p-mode" role="group" aria-label="Транспорт за замовчуванням"></div></div>
     </div>
     <div class="sec"><h2>Про версію 1.0</h2></div>
     <div class="card stack" id="about"></div>

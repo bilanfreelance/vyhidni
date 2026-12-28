@@ -3,132 +3,192 @@
 const D = window.APP_DATA;
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MONTHS = ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const MONTHS_N = ['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const MONTHS = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+const MONTHS_N = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
+const MONTHS_IN = ['січні', 'лютому', 'березні', 'квітні', 'травні', 'червні', 'липні', 'серпні', 'вересні', 'жовтні', 'листопаді', 'грудні'];
+const MONTHS_S = ['січ.', 'лют.', 'бер.', 'квіт.', 'трав.', 'черв.', 'лип.', 'серп.', 'вер.', 'жовт.', 'лист.', 'груд.'];
+const DOW = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 const REG = { volyn: 'Волинь', zak: 'Закарпаття' };
 const now = new Date();
 const MONTH = now.getMonth() + 1;
+document.documentElement.classList.add('season-' + ([12, 1, 2].includes(new Date().getMonth() + 1) ? 'winter' : [3, 4, 5].includes(new Date().getMonth() + 1) ? 'spring' : [6, 7, 8].includes(new Date().getMonth() + 1) ? 'summer' : 'autumn'));
+const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms || 8); } catch (e) {} };
+const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c; };
 
 /* ---------- іконки ---------- */
 const P = {
-  home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
-  route:'<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8 18h6a3.5 3.5 0 0 0 0-7h-4a3.5 3.5 0 0 1 0-7h6"/>',
-  map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
-  pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
-  stamp:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/>',
-  plus:'<path d="M12 5v14M5 12h14"/>',
-  back:'<path d="M15 5l-7 7 7 7"/>',
-  next:'<path d="M9 5l7 7-7 7"/>',
-  user:'<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/>',
-  car:'<path d="M5 16V12l2-5h10l2 5v4"/><path d="M3 16h18v2H3z"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="16.5" cy="18.5" r="1.5"/><path d="M5 12h14"/>',
-  moto:'<circle cx="5.5" cy="16" r="3"/><circle cx="18.5" cy="16" r="3"/><path d="M5.5 16l4-6h5l4 6M14 7h3l1.5 3M9.5 10L8 7H6"/>',
-  bike:'<circle cx="5.5" cy="16.5" r="3.3"/><circle cx="18.5" cy="16.5" r="3.3"/><path d="M5.5 16.5L9 9h6l3.5 7.5M9 9l3 7.5 3-7.5M8 6h3"/>',
-  jeep:'<path d="M3 15V10h3l2-3h7l2 3h4v5z"/><circle cx="7" cy="16.5" r="2"/><circle cx="17" cy="16.5" r="2"/><path d="M21 12h1"/>',
-  mushroom:'<path d="M3.5 11a8.5 6.5 0 0 1 17 0z"/><path d="M9.5 11v6.5a2.5 2.5 0 0 0 5 0V11"/>',
-  berry:'<circle cx="9" cy="14" r="4"/><circle cx="16" cy="15" r="3.3"/><path d="M10 10c0-3 2-5 5-6M14 8c1.5-.5 3 0 4 1"/>',
-  fish:'<path d="M3 12c3-4.5 9-6 14-2l3-3v10l-3-3c-5 4-11 2.5-14-2z"/><circle cx="14" cy="11" r=".8"/>',
-  wave:'<path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><circle cx="16" cy="6.5" r="2.5"/>',
-  tent:'<path d="M3 20L12 4l9 16z"/><path d="M12 4v16M8.5 20L12 13l3.5 7"/>',
-  star:'<path d="M12 3l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.6 6.7 19.5l1.1-6L3.4 9.3l6-.8z"/>',
-  castle:'<path d="M4 20V8h3V5h3v3h4V5h3v3h3v12z"/><path d="M10 20v-4a2 2 0 0 1 4 0v4"/>',
-  mountain:'<path d="M2 20l7-12 4 6 3-4 6 10z"/><path d="M7.5 10.5L9 12l1.5-1.5"/>',
-  foot:'<path d="M8 3.5c2 0 3 2 3 4.5S10 13 8 13 5 10.5 5 8s1-4.5 3-4.5zM16 9c2 0 3 2 3 4.5S18 18 16 18s-3-2-3-4.5S14 9 16 9z"/><path d="M6.5 15.5h3M14.5 20.5h3"/>',
-  track:'<path d="M5 21c1-5 3-9 7-12s5-5 5-6"/><path d="M9 21c1-4 3-7 6-9.5S19 7 19.5 5" stroke-dasharray="2 2.5"/>',
-  drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9 15a3 3 0 0 0 3 3"/>',
-  snow:'<path d="M12 2v20M4 7l16 10M20 7L4 17"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/>',
-  alert:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.5"/>',
-  copy:'<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
-  save:'<path d="M6 3h12v18l-6-4-6 4z"/>',
-  shield:'<path d="M12 3l8 3v6c0 4.5-3.3 8-8 9-4.7-1-8-4.5-8-9V6z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/>',
-  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-  spark:'<path d="M12 3c.6 4.3 2.7 6.4 7 7-4.3.6-6.4 2.7-7 7-.6-4.3-2.7-6.4-7-7 4.3-.6 6.4-2.7 7-7z"/><path d="M19 15c.3 1.7 1.1 2.6 2.8 2.8-1.7.3-2.6 1.1-2.8 2.8-.3-1.7-1.1-2.6-2.8-2.8 1.7-.3 2.6-1.1 2.8-2.8z"/>',
-  church:'<path d="M12 2v4M10 4h4M7 21V11l5-4 5 4v10z"/><path d="M10 21v-4a2 2 0 0 1 4 0v4M3 21h18"/>',
-  museum:'<path d="M3 9l9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/>',
-  x:'<path d="M6 6l12 12M18 6L6 18"/>',
-  trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'
+  home: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+  map: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  stamp: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  next: '<path d="M9 5l7 7-7 7"/>',
+  user: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/>',
+  car: '<path d="M5 16V12l2-5h10l2 5v4"/><path d="M3 16h18v2H3z"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="16.5" cy="18.5" r="1.5"/><path d="M5 12h14"/>',
+  moto: '<circle cx="5.5" cy="16" r="3"/><circle cx="18.5" cy="16" r="3"/><path d="M5.5 16l4-6h5l4 6M14 7h3l1.5 3M9.5 10L8 7H6"/>',
+  bike: '<circle cx="5.5" cy="16.5" r="3.3"/><circle cx="18.5" cy="16.5" r="3.3"/><path d="M5.5 16.5L9 9h6l3.5 7.5M9 9l3 7.5 3-7.5M8 6h3"/>',
+  jeep: '<path d="M3 15V10h3l2-3h7l2 3h4v5z"/><circle cx="7" cy="16.5" r="2"/><circle cx="17" cy="16.5" r="2"/>',
+  mushroom: '<path d="M3.5 11a8.5 6.5 0 0 1 17 0z"/><path d="M9.5 11v6.5a2.5 2.5 0 0 0 5 0V11"/>',
+  berry: '<circle cx="9" cy="14" r="4"/><circle cx="16" cy="15" r="3.3"/><path d="M10 10c0-3 2-5 5-6M14 8c1.5-.5 3 0 4 1"/>',
+  fish: '<path d="M3 12c3-4.5 9-6 14-2l3-3v10l-3-3c-5 4-11 2.5-14-2z"/><circle cx="14" cy="11" r=".8"/>',
+  wave: '<path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><circle cx="16" cy="6.5" r="2.5"/>',
+  tent: '<path d="M3 20L12 4l9 16z"/><path d="M12 4v16M8.5 20L12 13l3.5 7"/>',
+  star: '<path d="M12 3l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.6 6.7 19.5l1.1-6L3.4 9.3l6-.8z"/>',
+  castle: '<path d="M4 20V8h3V5h3v3h4V5h3v3h3v12z"/><path d="M10 20v-4a2 2 0 0 1 4 0v4"/>',
+  mountain: '<path d="M2 20l7-12 4 6 3-4 6 10z"/><path d="M7.5 10.5L9 12l1.5-1.5"/>',
+  foot: '<path d="M8 3.5c2 0 3 2 3 4.5S10 13 8 13 5 10.5 5 8s1-4.5 3-4.5zM16 9c2 0 3 2 3 4.5S18 18 16 18s-3-2-3-4.5S14 9 16 9z"/><path d="M6.5 15.5h3M14.5 20.5h3"/>',
+  track: '<path d="M5 21c1-5 3-9 7-12s5-5 5-6"/><path d="M9 21c1-4 3-7 6-9.5S19 7 19.5 5" stroke-dasharray="2 2.5"/>',
+  drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9 15a3 3 0 0 0 3 3"/>',
+  snow: '<path d="M12 2v20M4 7l16 10M20 7L4 17"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/>',
+  alert: '<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.5"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  save: '<path d="M6 3h12v18l-6-4-6 4z"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.3 8-8 9-4.7-1-8-4.5-8-9V6z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/>',
+  spark: '<path d="M12 3c.6 4.3 2.7 6.4 7 7-4.3.6-6.4 2.7-7 7-.6-4.3-2.7-6.4-7-7 4.3-.6 6.4-2.7 7-7z"/><path d="M19 15c.3 1.7 1.1 2.6 2.8 2.8-1.7.3-2.6 1.1-2.8 2.8-.3-1.7-1.1-2.6-2.8-2.8 1.7-.3 2.6-1.1 2.8-2.8z"/>',
+  church: '<path d="M12 2v4M10 4h4M7 21V11l5-4 5 4v10z"/><path d="M10 21v-4a2 2 0 0 1 4 0v4M3 21h18"/>',
+  museum: '<path d="M3 9l9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  trash: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+  share: '<path d="M12 15V3M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
+  nav: '<path d="M3 11l18-8-8 18-2-8z"/>',
+  heart: '<path d="M12 20s-7.5-4.6-9-9.3C2 7 4.6 4 7.8 4c1.8 0 3.2 1 4.2 2.4C13 5 14.4 4 16.2 4 19.4 4 22 7 21 10.7 19.5 15.4 12 20 12 20z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  cloud: '<path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/>',
+  rain: '<path d="M7 15h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 6.5 4.3 4.3 0 0 0 7 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  locate: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/>',
+  download: '<path d="M12 3v12M7.5 10.5L12 15l4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+  swipe: '<path d="M4 12h16M15 7l5 5-5 5"/>'
 };
-const I = (n, w) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||1.7}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||P.pin}</svg>`;
-const TYPE_ICON = { lake:'wave', river:'fish', water:'drop', forest:'mushroom', castle:'castle', church:'church', museum:'museum', mountain:'mountain', meadow:'spark', spa:'drop', sight:'pin' };
+const I = (n, w) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 1.7}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || P.pin}</svg>`;
+const TYPE_ICON = { lake: 'wave', river: 'fish', water: 'drop', forest: 'mushroom', castle: 'castle', church: 'church', museum: 'museum', mountain: 'mountain', meadow: 'spark', spa: 'drop', sight: 'pin' };
 const TYPE_BG = {
-  lake:'linear-gradient(150deg,#BCC388,#5d6d2c)', river:'linear-gradient(150deg,#a9b577,#43511C)', water:'linear-gradient(150deg,#cdd3a6,#6c7b39)',
-  forest:'linear-gradient(150deg,#55662a,#151a07)', mountain:'linear-gradient(150deg,#BCC388,#2e3812)', meadow:'linear-gradient(150deg,#dfe3c4,#9aa65f)',
-  castle:'linear-gradient(150deg,#3a3a37,#0f0f0e)', church:'linear-gradient(150deg,#3a3a37,#0f0f0e)', museum:'linear-gradient(150deg,#4a4a46,#151514)',
-  spa:'linear-gradient(150deg,#d7dbb8,#8b9757)', sight:'linear-gradient(150deg,#4a4a46,#151514)'
+  lake: 'linear-gradient(150deg,#BCC388,#5d6d2c)', river: 'linear-gradient(150deg,#a9b577,#43511C)', water: 'linear-gradient(150deg,#cdd3a6,#6c7b39)',
+  forest: 'linear-gradient(150deg,#55662a,#151a07)', mountain: 'linear-gradient(150deg,#BCC388,#2e3812)', meadow: 'linear-gradient(150deg,#dfe3c4,#9aa65f)',
+  castle: 'linear-gradient(150deg,#3a3a37,#0f0f0e)', church: 'linear-gradient(150deg,#3a3a37,#0f0f0e)', museum: 'linear-gradient(150deg,#4a4a46,#151514)',
+  spa: 'linear-gradient(150deg,#d7dbb8,#8b9757)', sight: 'linear-gradient(150deg,#4a4a46,#151514)'
 };
-const TYPE_PIN = { lake:'#6f7f35', river:'#43511C', water:'#8c9a52', forest:'#2b3510', mountain:'#55652a', meadow:'#9aa65f', castle:'#141414', church:'#141414', museum:'#141414', spa:'#8c9a52', sight:'#141414' };
+const TYPE_PIN = { lake: '#6f7f35', river: '#43511C', water: '#8c9a52', forest: '#2b3510', mountain: '#55652a', meadow: '#9aa65f', castle: '#141414', church: '#141414', museum: '#141414', spa: '#8c9a52', sight: '#141414' };
+const HCOL = { mushrooms: '#A8681C', berries: '#8A3F5C', fishing: '#4F6B7A', swim: '#5A7C93', camp: '#56663A', stars: '#1F2A48', history: '#4A4540', views: '#43511C', hike: '#6F6146', offroad: '#6B4A2A', warm: '#A35A3A', ski: '#5F7F99' };
+const pinColor = p => HCOL[p.hobbies[0]] || TYPE_PIN[p.type];
 const HOB = Object.fromEntries(D.hobbies.map(h => [h.id, h]));
 const PL = Object.fromEntries(D.places.map(p => [p.id, p]));
 const ST = Object.fromEntries(D.starts.map(s => [s.id, s]));
+const ACCESS = { asphalt: 'асфальт', gravel: 'ґрунт і щебінь', dirt: 'ґрунтовка', foot: 'тільки пішки' };
 
 /* ---------- стан ---------- */
 const KEY = 'vyhidni.v1';
-let S = { profile: { name: '', home: 'lutsk', contact: '' }, saved: [], visited: {}, trip: null, last: null };
-try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+const fresh = () => ({ profile: { name: '', home: 'lutsk', contact: '', mode: 'bike' }, saved: [], visited: {}, favs: [], trip: null, last: null, stats: { km: 0, trips: 0 }, onboarded: false });
+let S = fresh();
+try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); S = Object.assign(fresh(), o); S.profile = Object.assign(fresh().profile, o.profile || {}); S.stats = Object.assign(fresh().stats, o.stats || {}); } } catch (e) {}
+if (!ST[S.profile.home]) S.profile.home = 'lutsk';
+S.saved = (S.saved || []).filter(r => r && r.stops && r.opts && ST[r.opts.from] && r.stops.every(s => PL[s.id]));
+if (S.last && !(S.last.opts && ST[S.last.opts.from] && S.last.stops.every(s => PL[s.id]))) S.last = null;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
-let F = { wish: '', from: S.profile.home || 'lutsk', days: 2, mode: 'car', dirt: 30, hob: new Set(), force: null };
-let PLAN = null, ROUTE = null;
+let F = { wish: '', from: S.profile.home, days: 2, mode: S.profile.mode || 'car', dirt: 30, hob: new Set(), force: null, region: 'any' };
+let PLAN = null, ROUTE = null, GEO = null;
 
 /* ---------- утиліти ---------- */
-const hav = (a, b) => { const R = 6371, r = x => x * Math.PI / 180; const dLat = r(b.lat - a.lat), dLon = r(b.lon - a.lon); const h = Math.sin(dLat/2)**2 + Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLon/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
-const fmtH = h => { const m = Math.round(h * 60); const hh = Math.floor(m / 60), mm = m % 60; return hh ? `${hh} год${mm ? ' ' + mm + ' хв' : ''}` : `${mm} хв`; };
+const hav = (a, b) => { const R = 6371, r = x => x * Math.PI / 180; const dLat = r(b.lat - a.lat), dLon = r(b.lon - a.lon); const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLon / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const fmtH = h => { const m = Math.max(1, Math.round(h * 60)); const hh = Math.floor(m / 60), mm = m % 60; return hh ? `${hh} год${mm ? ' ' + mm + ' хв' : ''}` : `${mm} хв`; };
 const kmW = n => Math.round(n).toLocaleString('uk-UA');
-const toast = t => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200); };
-async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Скопійовано'); } catch (e) { toast('Не вдалося скопіювати, виділи текст вручну'); } }
-function weekend() {
-  const d = new Date(now); const day = d.getDay();
+const startOf = id => id === 'geo' && GEO ? GEO : ST[id] || ST.lutsk;
+const fromGen = id => startOf(id).gen;
+let toastT;
+function toast(t, act) {
+  const el = $('#toast');
+  el.innerHTML = `<span>${esc(t)}</span>${act ? `<button type="button">${esc(act.label)}</button>` : ''}`;
+  el.classList.toggle('act', !!act);
+  if (act) el.querySelector('button').onclick = () => { act.fn(); el.classList.remove('on'); };
+  el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), act ? 4500 : 2200);
+}
+async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Скопійовано'); vib(); } catch (e) { toast('Не вдалося скопіювати'); } }
+function nextWeekend() {
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate()); const day = d.getDay();
   const add = day === 6 ? 0 : day === 0 ? -1 : 6 - day;
-  const sat = new Date(d.getFullYear(), d.getMonth(), d.getDate() + add); const sun = new Date(sat.getFullYear(), sat.getMonth(), sat.getDate() + 1);
+  const sat = new Date(d.getFullYear(), d.getMonth(), d.getDate() + add);
+  return { sat, sun: new Date(sat.getFullYear(), sat.getMonth(), sat.getDate() + 1), left: Math.max(0, add) };
+}
+function weekendLabel() {
+  const { sat, sun } = nextWeekend();
   return sat.getMonth() === sun.getMonth() ? `${sat.getDate()}–${sun.getDate()} ${MONTHS[sun.getMonth()]}` : `${sat.getDate()} ${MONTHS[sat.getMonth()]} – ${sun.getDate()} ${MONTHS[sun.getMonth()]}`;
 }
 const inSeason = p => p.months.includes(MONTH);
-const thumb = p => `<span class="th" style="background:${TYPE_BG[p.type]}"><span style="position:absolute;inset:0;display:grid;place-items:center;color:#fff">${I(TYPE_ICON[p.type], 1.6)}</span></span>`;
+const thumb = p => `<span class="th" style="background:${TYPE_BG[p.type]}">${I(TYPE_ICON[p.type], 1.6)}</span>`;
+const greet = () => { const h = now.getHours(); return h < 5 ? 'Доброї ночі' : h < 12 ? 'Доброго ранку' : h < 18 ? 'Доброго дня' : 'Доброго вечора'; };
+function reveal(root) { if (RM || !root) return; [...root.children].forEach((c, i) => { c.classList.remove('rv'); void c.offsetWidth; c.style.setProperty('--i', Math.min(i, 10)); c.classList.add('rv'); }); }
+function countUp(el, to, fmt) {
+  if (!el) return; if (RM || !window.requestAnimationFrame) { el.textContent = fmt(to); return; }
+  const t0 = performance.now(), dur = 900;
+  const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(to * e); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function moonIllum(date) {
+  const syn = 29.530588853, ref = Date.UTC(2000, 0, 6, 18, 14);
+  const age = (((date.getTime() - ref) / 864e5) % syn + syn) % syn;
+  return { age, illum: Math.round((1 - Math.cos(2 * Math.PI * age / syn)) / 2 * 100) };
+}
+const gmapsDir = (r) => {
+  const st = startOf(r.opts.from); const stops = r.stops.map(s => PL[s.id]);
+  const ll = p => `${p.lat},${p.lon}`;
+  const wp = stops.map(ll).join('|');
+  return `https://www.google.com/maps/dir/?api=1&origin=${ll(st)}&destination=${ll(st)}&waypoints=${encodeURIComponent(wp)}&travelmode=${r.opts.mode === 'bike' ? 'bicycling' : 'driving'}`;
+};
+const gmapsPlace = p => `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`;
 
 /* ---------- режими ---------- */
 const MODES = {
-  car:  { name: 'Авто',  icon: 'car',  day: 320, v: { asphalt: 65, gravel: 38, dirt: 20 }, dirtOk: 0.6 },
-  moto: { name: 'Мото',  icon: 'moto', day: 280, v: { asphalt: 62, gravel: 42, dirt: 30 }, dirtOk: 1 },
-  bike: { name: 'Вело',  icon: 'bike', day: 70,  v: { asphalt: 18, gravel: 14, dirt: 11 }, dirtOk: 1 },
-  jeep: { name: '4×4',   icon: 'jeep', day: 300, v: { asphalt: 60, gravel: 42, dirt: 30 }, dirtOk: 1 }
+  bike: { name: 'Вело', icon: 'bike', day: 70, v: { asphalt: 18, gravel: 14, dirt: 11 } },
+  car: { name: 'Авто', icon: 'car', day: 320, v: { asphalt: 65, gravel: 38, dirt: 20 } },
+  moto: { name: 'Мото', icon: 'moto', day: 280, v: { asphalt: 62, gravel: 42, dirt: 30 } },
+  jeep: { name: '4×4', icon: 'jeep', day: 300, v: { asphalt: 60, gravel: 42, dirt: 30 } }
 };
-
+const MODE_IN = { car: 'автомобілем', moto: 'мотоциклом', bike: 'велосипедом', jeep: 'позашляховиком' };
 const DRIVE_CAP = { car: 6, moto: 5.5, bike: 5, jeep: 6 };
-const HSEASON = { mushrooms: [6,7,8,9,10,11], berries: [6,7,8,9], swim: [6,7,8,9], camp: [5,6,7,8,9], ski: [12,1,2,3], fishing: [1,2,3,4,5,6,7,8,9,10,11,12] };
+const HSEASON = { mushrooms: [6, 7, 8, 9, 10, 11], berries: [6, 7, 8, 9], swim: [6, 7, 8, 9], camp: [5, 6, 7, 8, 9], ski: [12, 1, 2, 3] };
 const hIn = h => !HSEASON[h] || HSEASON[h].includes(MONTH);
-const WINTER_HOB = { 12: ['warm','ski','stars','history'], 1: ['warm','ski','history','stars'], 2: ['warm','ski','history'], 3: ['history','views','warm'], 11: ['history','warm','views'] };
+const SEASON_HOB = { 12: ['warm', 'ski', 'stars', 'history'], 1: ['warm', 'ski', 'history', 'stars'], 2: ['warm', 'ski', 'history'], 3: ['history', 'views', 'warm'], 4: ['views', 'history', 'hike'], 5: ['views', 'hike', 'camp'], 11: ['history', 'warm', 'views'] };
 
 /* ---------- розбір побажання («ШІ») ---------- */
+const NB = '(^|[^а-яіїєґ’\'])';
 const RX = [
-  ['mushrooms', /гриб|(^|[^а-яіїєґ])біл(і|их|ий|ого)([^а-яіїєґ]|$)|лисич|опень|маслюк|підберез/],
-  ['berries', /ягід|ягод|чорниц|брусниц|журавлин|суниц|малин/],
-  ['fishing', /риб|вудк|спінінг|клює|фідер/],
-  ['swim', /купа|поплав|пляж|покупат/],
-  ['camp', /намет|кемп|ночув|стоянк|з ночівл/],
-  ['stars', /зор|зір|небо|галакт|метеор|телескоп/],
-  ['history', /замок|замк|історі|музей|церкв|монастир|собор/],
-  ['views', /краєвид|вид[иі]|полонин|водоспад|фото|гарн/],
-  ['hike', /пішк|похід|піший|хайк|стежк|вершин|гор[уаи]/],
-  ['offroad', /бездоріж|ґрунт|грунт|офроуд|офф|ендуро|джип|позашлях|покатат/],
-  ['warm', /термал|басейн|джерел|спа|гаряч/],
-  ['ski', /лиж|сноуборд/]
+  ['mushrooms', new RegExp(`гриб|${NB}біл(і|их|ими)($|[^а-яіїєґ])|лисич|опен|маслюк|підберез|підосик`)],
+  ['berries', /ягід|ягод|чорниц|брусниц|журавлин|суниц|малин|ожин/],
+  ['fishing', new RegExp(`${NB}(риб|рыб)|вудк|спінінг|клює|фідер|коропа|щук|карас`)],
+  ['swim', /купа|поплав|пляж|покупат|скупат/],
+  ['camp', /намет|кемп|ночув|стоянк|з ночівл|палатк/],
+  ['stars', /зор|зір|небо|галакт|метеор|телескоп|астро/],
+  ['history', /замок|замк|істор|музей|церкв|монастир|собор|фортец/],
+  ['views', /краєвид|вид[иі]|полонин|водоспад|фото|гарн|панорам/],
+  ['hike', /пішк|похід|піший|хайк|стежк|вершин|сходит|підйом/],
+  ['offroad', /бездоріж|ґрунт|грунт|офроуд|оффроуд|офф|ендуро|джип|позашлях|грязюк|болот/],
+  ['warm', /термал|басейн|джерел|спа\b|гаряч/],
+  ['ski', /лиж|сноуборд|гірськолиж/]
 ];
+const CITY = [['lutsk', /луцьк/], ['kovel', /ковел/], ['manevychi', /маневич/], ['volodymyr', /володимир/], ['shatsk', /шацьк/], ['rivne', /рівн/], ['lviv', /львів|львов/], ['kyiv', /київ|києв/], ['uzhhorod', /ужгород/], ['mukachevo', /мукачев/], ['khust', /хуст/], ['rakhiv', /рахів|рахов/]];
 function parseWish(t) {
-  t = (t || '').toLowerCase();
-  const r = { hob: [], mode: null, days: null, region: null };
-  RX.forEach(([id, rx]) => { if (rx.test(t)) r.hob.push(id); });
-  if (/озер/.test(t) && !r.hob.includes('swim') && !r.hob.includes('fishing')) r.hob.push('swim');
-  if (/мото|мотоцикл|ендуро/.test(t)) r.mode = 'moto';
-  else if (/вело|велосипед|байк/.test(t)) r.mode = 'bike';
-  else if (/джип|позашлях|4х4|4x4|нива/.test(t)) r.mode = 'jeep';
+  t = (t || '').toLowerCase().replace(/[‘’`ʼ]/g, "'").slice(0, 600);
+  const r = { hob: [], mode: null, days: null, region: null, from: null, neg: [] };
+  RX.forEach(([id, rx]) => {
+    const m = t.match(rx); if (!m) return;
+    const before = t.slice(Math.max(0, m.index - 12), m.index);
+    if (/(не|без|ні)\s+(хочу\s+|треба\s+|буду\s+)?$/.test(before)) r.neg.push(id); else r.hob.push(id);
+  });
+  if (/озер/.test(t) && !r.hob.some(h => h === 'swim' || h === 'fishing')) r.hob.push('swim');
+  if (/мото|мотоцикл|ендуро|скутер/.test(t)) r.mode = 'moto';
+  else if (/вело|велосипед|байк|на велику|на велі/.test(t)) r.mode = 'bike';
+  else if (/джип|позашлях|4х4|4x4|нив[аою]/.test(t)) r.mode = 'jeep';
   else if (/авто|машин/.test(t)) r.mode = 'car';
-  if (/один день|1 день|на день|одноден/.test(t)) r.days = 1;
-  else if (/три дні|3 дні|триден/.test(t)) r.days = 3;
-  else if (/два дні|2 дні|вихідні|з ночівл/.test(t)) r.days = 2;
-  if (/закарпат|карпат|(^|\s)гори|полонин/.test(t)) r.region = 'zak';
-  if (/волин|полісс|шацьк|світязь/.test(t)) r.region = 'volyn';
-  const CITY = [['lutsk', /луцьк|луцька/], ['kovel', /ковел/], ['manevychi', /маневич/], ['volodymyr', /володимир/], ['shatsk', /шацьк/], ['rivne', /рівн/], ['lviv', /львів|львов/], ['kyiv', /київ|києв/], ['uzhhorod', /ужгород/], ['mukachevo', /мукачев/], ['khust', /хуст/], ['rakhiv', /рахів|рахов/]];
-  const fm = t.match(/(?:з|із|від)\s+([а-яіїєґ'’-]+)/g) || [];
+  if (r.mode === 'bike' && /стежк|лісом|по лісу|лісов/.test(t) && !r.hob.includes('offroad')) r.hob.push('offroad');
+  if (/(один|1)\s*день|на день|одноден|за день/.test(t)) r.days = 1;
+  else if (/(три|3)\s*дн|триден/.test(t)) r.days = 3;
+  else if (/(два|2)\s*дн|вихідн|з ночівл|на ніч/.test(t)) r.days = 2;
+  if (/закарпат|карпат|(^|\s)гор[иау]|полонин/.test(t)) r.region = 'zak';
+  if (/волин|полісс|шацьк|світяз/.test(t)) r.region = 'volyn';
+  const fm = t.match(/(?:^|\s)(?:з|із|зі|від|біля|коло|навколо|довкола|поруч з)\s+[а-яіїєґ'-]+/g) || [];
   for (const chunk of fm) { const c = CITY.find(([, rx]) => rx.test(chunk)); if (c) { r.from = c[0]; break; } }
   return r;
 }
@@ -136,29 +196,30 @@ function parseWish(t) {
 /* ---------- планувальник ---------- */
 function scorePlace(p, o, start, maxR, style) {
   const d = hav(start, p);
-  if (d > maxR) return null;
-  const md = MODES[o.mode];
+  if (d > maxR && o.force !== p.id) return null;
+  if (o.region && o.region !== 'any' && p.region !== o.region && o.force !== p.id) return null;
+  if (o.exclude && o.exclude.includes(p.id)) return null;
   if (!inSeason(p) && o.force !== p.id) return null;
   if (p.access === 'dirt' && o.mode === 'car' && o.dirt < 40 && o.force !== p.id) return null;
   const warns = new Set(p.legal);
-  let s = 0, why = [];
-  const hobs = o.hob.size ? [...o.hob] : ['views', 'history', 'swim', 'mushrooms'];
+  let s = 0; const why = [];
+  const hobs = o.hob.size ? [...o.hob] : ['views', 'history', 'swim', 'mushrooms', 'warm'];
   hobs.forEach(h => {
     if (!p.hobbies.includes(h)) return;
     let w = 1;
     if (p.best && p.best[h] && !p.best[h].includes(MONTH)) w = 0.3;
-    if (h === 'swim' && (p.legal.includes('noswim') || ![6,7,8,9].includes(MONTH))) w = 0;
-    if (h === 'fishing' && [4,5].includes(MONTH)) { w = 0.2; warns.add('spawn'); }
+    if (h === 'swim' && p.legal.includes('noswim')) w = 0;
     if (!hIn(h)) w = h === 'camp' ? 0.3 : 0;
+    if (h === 'fishing' && [4, 5].includes(MONTH)) { w = 0.2; warns.add('spawn'); }
     if (w > 0) { s += 3 * w; why.push(h); }
   });
-  if (o.force === p.id) s += 50;
+  if (o.force === p.id) { s += 50; if (!why.length) why.push(p.hobbies[0]); }
   if (!s) return null;
-  if (o.region && p.region === o.region) s += 2;
   if (style === 'adv') { if (p.access === 'dirt') s += 2.5; if (p.hobbies.includes('offroad')) s += 1.5; if (p.hobbies.includes('stars') || p.hobbies.includes('camp')) s += 1; s -= d / maxR * 0.5; }
   else if (style === 'easy') { s -= d / maxR * 4; if (p.access === 'dirt') s -= 2; }
   else { s -= d / maxR * 1.5; if (p.access === 'dirt') s += (o.dirt - 40) / 40; }
-  if (md.dirtOk < 1 && p.access === 'dirt') warns.add('_cardirt');
+  if (o.mode === 'car' && p.access === 'dirt') warns.add('_cardirt');
+  if (p.access === 'foot') warns.add('_foot');
   return { p, s, d, why, warns };
 }
 function order(start, stops) {
@@ -167,19 +228,30 @@ function order(start, stops) {
   return out;
 }
 function surfaceOf(o, legKm, toPlace) {
-  const md = o.mode; const k = o.dirt / 100;
-  const main = legKm;
-  let dirtShare = md === 'car' ? k * 0.12 : md === 'bike' ? k * 0.55 : k * 0.4;
-  let gravelShare = md === 'car' ? k * 0.15 : k * 0.25;
+  const k = o.dirt / 100;
+  const dirtShare = o.mode === 'car' ? k * 0.12 : o.mode === 'bike' ? k * 0.55 : k * 0.4;
+  const gravelShare = o.mode === 'car' ? k * 0.15 : k * 0.25;
   let tail = 0, tailKind = 'asphalt';
-  if (toPlace) { if (toPlace.access === 'dirt') { tail = Math.min(12, main * 0.3); tailKind = 'dirt'; } else if (toPlace.access === 'gravel') { tail = Math.min(7, main * 0.25); tailKind = 'gravel'; } }
-  const rest = main - tail;
+  if (toPlace) { if (toPlace.access === 'dirt') { tail = Math.min(12, legKm * 0.3); tailKind = 'dirt'; } else if (toPlace.access === 'gravel') { tail = Math.min(7, legKm * 0.25); tailKind = 'gravel'; } }
+  const rest = legKm - tail;
   const r = { asphalt: rest * (1 - dirtShare - gravelShare), gravel: rest * gravelShare, dirt: rest * dirtShare };
   r[tailKind] += tail;
   return r;
 }
-function buildVariant(o, style) {
-  const start = ST[o.from]; const md = MODES[o.mode];
+function timeOf(o, start, stops) {
+  const md = MODES[o.mode]; let cur = start, km = 0, drive = 0, stay = 0; const legs = []; const surf = { asphalt: 0, gravel: 0, dirt: 0 };
+  const pts = stops.map(s => s.p || s).concat([start]);
+  pts.forEach((p, i) => {
+    const lk = hav(cur, p) * 1.3; const sf = surfaceOf(o, lk, i < stops.length ? p : null);
+    const h = sf.asphalt / md.v.asphalt + sf.gravel / md.v.gravel + sf.dirt / md.v.dirt;
+    legs.push({ km: lk, h }); km += lk; drive += h; Object.keys(surf).forEach(k => surf[k] += sf[k]);
+    if (i < stops.length) stay += p.stay || 2;
+    cur = p;
+  });
+  return { km, drive, stay, total: drive + stay, legs, surf };
+}
+function buildVariant(o, style, start) {
+  const md = MODES[o.mode];
   const maxR = Math.min(md.day * o.days / 2.1, style === 'easy' ? md.day * 0.45 : 9999) * (style === 'adv' ? 1.15 : 1);
   const cand = D.places.map(p => scorePlace(p, o, start, maxR, style)).filter(Boolean).sort((a, b) => b.s - a.s);
   if (!cand.length) return null;
@@ -190,336 +262,612 @@ function buildVariant(o, style) {
     if (pick.length >= maxStops) break;
     const trial = order(start, pick.concat([c]));
     const tt = timeOf(o, start, trial);
-    if (tt.total <= budget && tt.drive <= DRIVE_CAP[o.mode] * o.days) pick = trial;
+    const forced = o.force === c.p.id;
+    if ((tt.total <= budget && tt.drive <= DRIVE_CAP[o.mode] * o.days) || (forced && !pick.length)) pick = trial;
   }
+  if (o.force && !pick.some(c => c.p.id === o.force)) return null;
   const stops = order(start, pick);
   if (!stops.length) return null;
   const tm = timeOf(o, start, stops);
   const warns = new Set(); stops.forEach(s => s.warns.forEach(w => warns.add(w)));
+  if (tm.drive > DRIVE_CAP[o.mode] * o.days) warns.add('_long');
   return { style, stops, ...tm, warns: [...warns] };
 }
-function timeOf(o, start, stops) {
-  const md = MODES[o.mode]; let cur = start, km = 0, drive = 0, stay = 0; const legs = []; const surf = { asphalt: 0, gravel: 0, dirt: 0 };
-  const pts = stops.map(s => s.p).concat([start]);
-  pts.forEach((p, i) => {
-    const lk = hav(cur, p) * 1.3; const sf = surfaceOf(o, lk, i < stops.length ? p : null);
-    const h = sf.asphalt / md.v.asphalt + sf.gravel / md.v.gravel + sf.dirt / md.v.dirt;
-    legs.push({ km: lk, h }); km += lk; drive += h; Object.keys(surf).forEach(k => surf[k] += sf[k]);
-    if (i < stops.length) stay += p.stay || 2;
-    cur = p;
-  });
-  return { km, drive, stay, total: drive + stay, legs, surf, real: false };
-}
 function plan(o) {
-  const vs = [];
-  const seen = new Set();
-  [['bal', 'Збалансований'], ['adv', 'Пригода'], ['easy', 'Легкий']].forEach(([st, name]) => {
-    const v = buildVariant(o, st); if (!v) return;
+  const start = startOf(o.from);
+  const vs = []; const seen = new Set();
+  [['bal', 'Оптимальний'], ['adv', 'Пригодницький'], ['easy', 'Легкий']].forEach(([st, name]) => {
+    const v = buildVariant(o, st, start); if (!v) return;
     const key = v.stops.map(s => s.p.id).join(','); if (seen.has(key)) return; seen.add(key);
-    v.name = name; v.id = 'r' + Date.now().toString(36) + st; v.opts = { from: o.from, days: o.days, mode: o.mode, dirt: o.dirt, hob: [...o.hob] };
+    v.name = name; v.id = 'r' + Date.now().toString(36) + st;
+    v.opts = { from: o.from === 'geo' ? nearestStartId(start) : o.from, days: o.days, mode: o.mode, dirt: o.dirt, hob: [...o.hob] };
+    if (o.from === 'geo') v.opts.geo = { lat: start.lat, lon: start.lon };
     vs.push(v);
   });
   return vs;
 }
-function daysSplit(v) {
-  const days = v.opts.days; if (days === 1) return [v.stops.map((_, i) => i)];
-  const per = Math.ceil(v.stops.length / days); const out = [];
-  for (let d = 0; d < days; d++) out.push(v.stops.map((_, i) => i).slice(d * per, d * per + per));
+const nearestStartId = pt => D.starts.slice().sort((a, b) => hav(a, pt) - hav(b, pt))[0].id;
+function daysSplit(n, days) {
+  if (days <= 1 || n <= 1) return [Array.from({ length: n }, (_, i) => i)];
+  const per = Math.ceil(n / days); const out = [];
+  for (let d = 0; d < days; d++) out.push(Array.from({ length: n }, (_, i) => i).slice(d * per, d * per + per));
   return out.filter(x => x.length);
 }
 function narrative(v) {
   const o = v.opts; const hobs = [...new Set(v.stops.flatMap(s => s.why))].map(h => HOB[h].name.toLowerCase());
-  const camp = v.stops.find(s => s.p.hobbies.includes('camp'));
-  const st = ST[o.from];
-  let t = `Я зібрав ${v.stops.length} ${v.stops.length === 1 ? 'зупинку' : v.stops.length < 5 ? 'зупинки' : 'зупинок'} від міста ${esc(st.name)}`;
-  if (hobs.length) t += `, бо ти хочеш: <b>${esc(hobs.join(', '))}</b>`;
-  t += '. ';
-  const sl = D.season[MONTH]; if (sl) t += `У ${MONTHS[MONTH - 1].replace(/ого$/, 'ому').replace(/я$/, 'і').replace(/да$/, 'ді')} зараз: ${esc(sl[0].toLowerCase())}. `;
-  if (o.days > 1) t += camp ? `Ночувати можна з наметом біля «${esc(camp.p.name)}», якщо це дозволено на місці. ` : `Житло на ніч краще знайти заздалегідь біля «${esc(v.stops[Math.floor(v.stops.length / 2)].p.name)}». `;
-  const dep = v.drive > 6 ? '7:00' : v.drive > 3 ? '8:00' : '9:00';
+  const camp = v.stops.find(s => s.p.hobbies.includes('camp') && hIn('camp'));
+  const n = v.stops.length;
+  let t = `Склав маршрут на ${n} ${plural(n, 'зупинку', 'зупинки', 'зупинок')} від ${esc(o.geo ? 'твого місця' : ST[o.from].gen)}`;
+  t += hobs.length ? `, під твої побажання: <b>${esc(hobs.join(', '))}</b>. ` : '. ';
+  const sl = D.season[MONTH]; if (sl) t += `У ${MONTHS_IN[MONTH - 1]} саме час для такого: ${esc(sl[0].t.toLowerCase())}. `;
+  if (o.days > 1) t += camp ? `Ночувати можна з наметом біля «${esc(camp.p.name)}», де це дозволено. ` : `Житло на ніч краще знайти заздалегідь біля «${esc(v.stops[Math.min(n - 1, Math.ceil(n / o.days) - 1)].p.name)}». `;
+  const dep = v.drive / o.days > 4 ? '7:00' : v.drive / o.days > 2.5 ? '8:00' : '9:00';
   t += `Виїжджай о ${dep}, щоб усе встигнути засвітла.`;
   return t;
+}
+
+/* ---------- фото з Wikimedia Commons (лише вільні ліцензії, з підписом) ---------- */
+const PKEY = 'vyhidni.photos.v1';
+let PH = {}; try { PH = JSON.parse(localStorage.getItem(PKEY) || '{}'); } catch (e) {}
+const phInflight = {};
+const strip = h => { const d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').replace(/\s+/g, ' ').trim(); };
+function getPhoto(p) {
+  if (!p.wiki) return Promise.resolve(null);
+  if (PH[p.id]) return Promise.resolve(PH[p.id] === 'none' ? null : PH[p.id]);
+  if (phInflight[p.id]) return phInflight[p.id];
+  const tmo = ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
+  return phInflight[p.id] = (async () => {
+    try {
+      const sres = await fetch(`https://uk.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(p.wiki.replace(/ /g, '_'))}`, { signal: tmo(7000) });
+      if (!sres.ok) throw 'nf';
+      const sj = await sres.json();
+      const orig = sj.originalimage && sj.originalimage.source;
+      if (!orig) throw 'noimg';
+      const file = decodeURIComponent(orig.split('/').pop());
+      const cres = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent('File:' + file)}&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*`, { signal: tmo(7000) });
+      const cj = await cres.json();
+      const pg = Object.values((cj.query && cj.query.pages) || {})[0];
+      const ii = pg && pg.imageinfo && pg.imageinfo[0];
+      if (!ii) throw 'notcommons';
+      const md = ii.extmetadata || {};
+      const lic = md.LicenseShortName ? strip(md.LicenseShortName.value) : '';
+      if (!lic || /fair|non-free|невільн/i.test(lic)) throw 'lic';
+      const out = { src: ii.thumburl || ii.url, href: ii.descriptionurl, author: md.Artist ? strip(md.Artist.value).slice(0, 60) : 'автор невідомий', lic };
+      PH[p.id] = out;
+    } catch (e) { if (e === 'nf' || e === 'noimg' || e === 'notcommons' || e === 'lic') PH[p.id] = 'none'; else { delete phInflight[p.id]; return null; } }
+    try { localStorage.setItem(PKEY, JSON.stringify(PH)); } catch (e) {}
+    return PH[p.id] === 'none' ? null : PH[p.id];
+  })();
+}
+function photoBox(p, h, extra) {
+  return `<div class="photo" data-ph="${p.id}" style="background:${TYPE_BG[p.type]};${h ? 'height:' + h + 'px' : ''}"><span style="opacity:.85">${I(TYPE_ICON[p.type], 1.1).replace('class="i"', 'class="i" style="width:56px;height:56px"')}</span>${extra || ''}</div>`;
+}
+function fillPhotos(root) {
+  (root || document).querySelectorAll('.photo[data-ph]:not([data-done])').forEach(box => {
+    box.dataset.done = '1'; const p = PL[box.dataset.ph];
+    getPhoto(p).then(ph => {
+      if (!ph || !box.isConnected) return;
+      const img = new Image(); img.alt = p.name; img.decoding = 'async'; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+      img.onload = () => img.classList.add('ok'); img.src = ph.src;
+      box.prepend(img);
+      const cr = document.createElement('span'); cr.className = 'cr';
+      cr.innerHTML = `Фото: ${esc(ph.author)}, ${esc(ph.lic)}, <a href="${esc(ph.href)}" target="_blank" rel="noopener">Wikimedia Commons</a>`;
+      box.appendChild(cr);
+    });
+  });
+}
+async function loadElevation(r) {
+  const box = $('#elev'); if (!box) return;
+  const src = r.geom || [[routeStart(r).lat, routeStart(r).lon], ...r.stops.map(s => [PL[s.id].lat, PL[s.id].lon]), [routeStart(r).lat, routeStart(r).lon]];
+  const sig = (r.geom ? 'g' : 's') + src.length + r.stops.map(s => s.id).join(',');
+  try {
+    if (!r.elev || r.elevSig !== sig) {
+      const N = 60; const pts = [];
+      for (let i = 0; i < N; i++) { const k = i / (N - 1) * (src.length - 1); const a = src[Math.floor(k)], b = src[Math.min(src.length - 1, Math.floor(k) + 1)], t = k - Math.floor(k); pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+      const c = new AbortController(); setTimeout(() => c.abort(), 7000);
+      const res = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${pts.map(p => p[0].toFixed(4)).join(',')}&longitude=${pts.map(p => p[1].toFixed(4)).join(',')}`, { signal: c.signal });
+      const j = await res.json(); if (!j.elevation) throw 0;
+      r.elev = j.elevation.map(Math.round); r.elevSig = sig;
+    }
+    if (!box.isConnected) return;
+    const e = r.elev, mn = Math.min(...e), mx = Math.max(...e); let up = 0; for (let i = 1; i < e.length; i++) if (e[i] > e[i - 1]) up += e[i] - e[i - 1];
+    const W = 340, H = 100, rng = Math.max(40, mx - mn);
+    const xy = e.map((v, i) => [i / (e.length - 1) * W, H - 8 - (v - mn) / rng * (H - 24)]);
+    const line = 'M' + xy.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
+    box.innerHTML = `<div class="row sp" style="margin-bottom:8px"><span class="sm m">від ${mn} до ${mx} м</span><span class="sm"><b>↑ ${kmW(up)} м</b> набору</span></div>
+      <svg class="elev" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Профіль висоти"><defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BCC388" stop-opacity=".8"/><stop offset="1" stop-color="#BCC388" stop-opacity=".05"/></linearGradient></defs>
+      <path class="a" d="${line} L${W} ${H} L0 ${H}Z"/><path class="l" d="${line}" ${RM ? '' : `style="stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 1.4s var(--ease) forwards"`}/></svg>`;
+  } catch (e) { if (box.isConnected) box.innerHTML = '<p class="sm m">Профіль висоти з’явиться, коли буде інтернет.</p>'; }
 }
 
 /* ---------- мапа ---------- */
 let tilesOk = null; const maps = {};
 function makeMap(el, cb) {
-  if (!window.L) { el.innerHTML = '<div class="empty">Мапа не завантажилась</div>'; return null; }
-  const m = L.map(el, { zoomControl: false, attributionControl: true }).setView([49.6, 24.2], 7);
+  if (!window.L) { el.innerHTML = '<div class="empty">Мапа не завантажилась. Перевір інтернет.</div>'; return null; }
+  const m = L.map(el, { zoomControl: false, attributionControl: true, tap: true }).setView([49.6, 24.2], 7);
   L.control.zoom({ position: 'topright' }).addTo(m);
+  m.attributionControl.setPrefix('');
   if (tilesOk !== false) {
-    const tl = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', maxZoom: 18, attribution: '© OpenStreetMap, © CARTO' });
+    const tl = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' });
     let ok = false, bad = 0;
     tl.on('tileload', () => { ok = true; tilesOk = true; });
-    tl.on('tileerror', () => { bad++; if (!ok && bad > 2) { tilesOk = false; m.removeLayer(tl); schem(el); } });
+    tl.on('tileerror', () => { bad++; if (!ok && bad > 2) { tilesOk = false; if (m.hasLayer(tl)) m.removeLayer(tl); schem(el); } });
     tl.addTo(m);
-    setTimeout(() => { if (!ok) { tilesOk = false; if (m.hasLayer(tl)) m.removeLayer(tl); schem(el); } }, 5000);
+    setTimeout(() => { if (!ok) { tilesOk = false; if (m.hasLayer(tl)) m.removeLayer(tl); schem(el); } }, 6000);
   } else schem(el);
-  cb && cb(m);
+  try { cb && cb(m); } catch (e) {}
   return m;
 }
 function schem(el) {
-  const w = el.parentElement; if (w.classList.contains('schem')) return;
+  const w = el.parentElement; if (!w || w.classList.contains('schem')) return;
   w.classList.add('schem');
-  const n = document.createElement('div'); n.className = 'mapnote'; n.textContent = 'Схема без підкладки: тут мапа не вантажиться';
+  const n = document.createElement('div'); n.className = 'mapnote'; n.textContent = 'Схема без підкладки: мапа не завантажилась';
   w.appendChild(n);
 }
-const pinIcon = (color, txt, home) => L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], html: `<div class="pin${home ? ' home' : ''}" style="background:${color}">${txt || ''}</div>` });
+const pinIcon = (color, txt, d, home) => L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], html: `<div class="pin${home ? ' home' : ''}" style="background:${color};--d:${d || 0}ms">${txt || ''}</div>` });
+function animateLine(line) {
+  if (RM || !line || !line._path || !line._path.getTotalLength) return;
+  try { const p = line._path, len = p.getTotalLength(); p.style.strokeDasharray = len; p.style.strokeDashoffset = len; p.classList.remove('route-line'); void p.getBoundingClientRect(); p.classList.add('route-line'); } catch (e) {}
+}
 
 /* ---------- навігація ---------- */
 const NAV = [['home', 'Головна', 'home'], ['plan', 'Планувати', 'spark'], ['map', 'Мапа', 'map'], ['places', 'Місця', 'pin'], ['passport', 'Паспорт', 'stamp']];
 const VIEWS = ['home', 'plan', 'route', 'map', 'places', 'passport', 'profile'];
-let cur = 'home', prev = 'home';
+let cur = null, prev = 'home';
+const navIdx = v => { const i = NAV.findIndex(n => n[0] === v); return i < 0 ? (v === 'route' ? 1.5 : 5) : i; };
 function show(v, push = true) {
   if (!VIEWS.includes(v)) v = 'home';
   if (v === 'route' && !ROUTE) v = 'plan';
-  if (v !== cur) prev = cur; cur = v;
-  $$('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
-  $$('#nav button').forEach(b => b.toggleAttribute('aria-current', b.dataset.v === v || (v === 'route' && b.dataset.v === 'plan')));
-  $$('#nav button').forEach(b => { if (b.hasAttribute('aria-current')) b.setAttribute('aria-current', 'page'); });
+  const dir = cur === null ? '' : navIdx(v) >= navIdx(cur) ? 'fwd' : 'bwd';
+  if (v !== cur && cur) prev = cur;
+  cur = v;
+  $$('.view').forEach(x => { const on = x.id === 'v-' + v; x.classList.toggle('on', on); x.classList.remove('fwd', 'bwd'); if (on && dir && !RM) { void x.offsetWidth; x.classList.add(dir); } });
+  const ai = NAV.findIndex(n => n[0] === v || (v === 'route' && n[0] === 'plan'));
+  $$('#nav button').forEach((b, i) => { if (i === ai) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  const ind = $('#nav .ind'); if (ind) { ind.style.opacity = ai < 0 ? 0 : 1; if (ai >= 0) ind.style.transform = `translateX(${ai * 60}px)`; }
   if (push && location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
   window.scrollTo(0, 0);
-  ({ home: renderHome, map: renderMapAll, places: renderPlaces, passport: renderPassport, profile: renderProfile, route: renderRoute })[v]?.();
-  setTimeout(() => Object.values(maps).forEach(m => m && m.invalidateSize()), 60);
+  ({ home: renderHome, map: renderMapAll, places: renderPlaces, passport: renderPassport, profile: renderProfile, route: renderRoute, plan: renderPlanView })[v]?.();
+  setTimeout(() => Object.values(maps).forEach(m => { try { m && m.invalidateSize(); } catch (e) {} }), 80);
 }
-addEventListener('hashchange', () => show(location.hash.slice(1), false));
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== cur) show(h, false); });
 document.addEventListener('click', e => {
-  const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); show(g.dataset.go); return; }
-  if (e.target.closest('[data-back]')) { show(prev === cur ? 'home' : prev); return; }
-  if (e.target.closest('[data-close]')) closeSheet();
-  const pl = e.target.closest('[data-place]'); if (pl) openPlace(pl.dataset.place);
+  const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); vib(); show(g.dataset.go); return; }
+  if (e.target.closest('[data-back]')) { show(prev && prev !== cur ? prev : 'home'); return; }
+  if (e.target.closest('[data-close]')) { closeSheet(); return; }
+  const pl = e.target.closest('[data-place]'); if (pl && !e.target.closest('.x') && !e.target.closest('a')) { vib(); openPlace(pl.dataset.place); }
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
+/* свайп між вкладками */
+{
+  let sx = 0, sy = 0, st = 0, ok = false;
+  const blocked = el => el.closest('.mapw,.chips.scroll,.vcar,.seg,input,textarea,select,.sheet,.swipe,.ob,.leaflet-container');
+  document.addEventListener('touchstart', e => { if (e.touches.length !== 1) { ok = false; return; } const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); ok = !blocked(e.target) && sx > 24 && sx < innerWidth - 24; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (!ok) return; ok = false;
+    const t = e.changedTouches[0]; const dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2 || Date.now() - st > 650) return;
+    const i = NAV.findIndex(n => n[0] === cur);
+    if (cur === 'route' || cur === 'profile') { if (dx > 0) { vib(); show(prev && prev !== cur ? prev : 'home'); } return; }
+    if (i < 0) return;
+    const j = i + (dx < 0 ? 1 : -1); if (j < 0 || j >= NAV.length) return;
+    vib(); show(NAV[j][0]);
+  }, { passive: true });
+}
+/* ховаємо меню під час прокрутки вниз */
+{
+  let ly = 0, tick = false;
+  addEventListener('scroll', () => {
+    if (tick) return; tick = true;
+    requestAnimationFrame(() => {
+      const y = scrollY; const nav = $('#nav');
+      if (nav) nav.classList.toggle('hide', y > ly + 6 && y > 160 && !$('#sheet').classList.contains('on'));
+      if (y < ly - 6 || y < 160) nav && nav.classList.remove('hide');
+      ly = y; tick = false;
+      if (cur === 'home' && !RM) { const h = $('#hero .hills'); if (h && y < 500) h.style.transform = `translateY(${y * 0.18}px)`; }
+    });
+  }, { passive: true });
+}
+
 /* ---------- головна ---------- */
-const HILLS = `<svg class="hills" viewBox="0 0 400 240" preserveAspectRatio="none" aria-hidden="true">
+const HILLS = () => `<svg class="hills" viewBox="0 0 400 240" preserveAspectRatio="none" aria-hidden="true">
 <defs><linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa760"/><stop offset="1" stop-color="#2b3510"/></linearGradient>
 <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6c7b35"/><stop offset="1" stop-color="#141a06"/></linearGradient>
 <linearGradient id="h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43511C"/><stop offset=".7" stop-color="#0d1004"/><stop offset="1" stop-color="#141414"/></linearGradient>
 <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141414" stop-opacity="0"/><stop offset="1" stop-color="#141414"/></linearGradient></defs>
-<path d="M0 120 C60 70 110 60 170 95 S280 40 330 70 S390 90 400 80 V240 H0z" fill="url(#h1)" opacity=".85"/>
-<path d="M0 160 C50 120 120 110 180 140 S300 100 360 130 S395 140 400 135 V240 H0z" fill="url(#h2)"/>
+<g class="l l1"><path d="M-20 120 C60 70 110 60 170 95 S280 40 330 70 S400 90 420 80 V240 H-20z" fill="url(#h1)" opacity=".85"/></g>
+<g class="l l2"><path d="M-20 160 C50 120 120 110 180 140 S300 100 360 130 S400 140 420 135 V240 H-20z" fill="url(#h2)"/></g>
 <path d="M0 195 C70 165 140 170 210 190 S330 160 400 180 V240 H0z" fill="url(#h3)"/>
-<g stroke="#e9ecd6" stroke-width=".8" opacity=".35" fill="none">${Array.from({ length: 46 }, (_, i) => { const x = i * 8.9 + 3, y = 150 + Math.sin(i * 1.7) * 12 + (i % 3) * 4; return `<path d="M${x} ${y} q2 -9 ${4 + (i % 4)} -${12 + (i % 5) * 2}"/>`; }).join('')}</g>
+<g class="grass" stroke="#e9ecd6" stroke-width=".8" opacity=".35" fill="none">${Array.from({ length: 46 }, (_, i) => { const x = i * 8.9 + 3, y = 150 + Math.sin(i * 1.7) * 12 + (i % 3) * 4; return `<path d="M${x} ${y} q2 -9 ${4 + (i % 4)} -${12 + (i % 5) * 2}"/>`; }).join('')}</g>
 <rect y="170" width="400" height="70" fill="url(#fade)"/></svg>`;
+let deferredInstall = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (cur === 'home') renderHome(); });
 function renderHome() {
   const name = S.profile.name.trim();
-  const home = ST[S.profile.home] || ST.lutsk;
+  const home = ST[S.profile.home];
   const seasonal = D.places.filter(inSeason);
-  $('#hero').innerHTML = `${HILLS}<div class="in"><p class="sm" style="color:#bdbdb7;margin-bottom:6px">${name ? 'Привіт, ' + esc(name) : 'Привіт'}</p>
-    <h1>Вихідні<br><span>${esc(weekend())}</span></h1></div>
-    <div class="stats"><span class="stat"><b>${seasonal.length}</b><i>/${D.places.length}</i><small>місць у сезоні</small></span>
-    <button class="stat" data-go="plan" style="gap:10px"><b style="font-size:16px;letter-spacing:-.01em">Скласти маршрут</b>${I('next')}</button></div>`;
+  const wk = nextWeekend();
+  const left = wk.left === 0 ? 'Вихідні вже сьогодні' : `До вихідних ${wk.left} ${plural(wk.left, 'день', 'дні', 'днів')}`;
+  $('#hero').innerHTML = `${HILLS()}<div class="in"><p class="sub"><span class="dot"></span>${esc(greet())}${name ? ', ' + esc(name) : ''} · ${esc(left)}</p>
+    <h1>Куди на вихідні<br><span>${esc(weekendLabel())}</span></h1></div>
+    <div class="stats"><span class="stat"><b id="h-count">0</b><i>/${D.places.length}</i><small>місць у сезоні</small></span>
+    <button class="cta press" data-go="plan">Скласти маршрут<span class="ar">${I('next', 2)}</span></button></div>`;
+  countUp($('#h-count'), seasonal.length, x => Math.round(x));
   $('#season-month').textContent = MONTHS_N[MONTH - 1];
-  $('#season').innerHTML = (D.season[MONTH] || []).map(t => `<span class="chip">${esc(t)}</span>`).join('');
+  $('#season').innerHTML = (D.season[MONTH] || []).map((s, i) => `<button class="chip ss" data-si="${i}">${I(HOB[s.h[0]]?.icon || 'spark')}${esc(s.t)}</button>`).join('');
+  $$('#season [data-si]').forEach(b => b.onclick = () => { const s = D.season[MONTH][b.dataset.si]; vib(); setForm({ hob: s.h, wish: '', force: null }); show('plan'); runPlan(); });
   const Q = [
     { t: 'Гриби поруч', s: 'Ліс, кошик, ґрунтовки', ic: 'mushroom', cls: 'card', o: { hob: ['mushrooms', 'berries'], days: 1, dirt: 40 } },
     { t: 'Озеро з наметом', s: 'Два дні біля води', ic: 'tent', cls: 'card dk', o: { hob: ['swim', 'camp', 'fishing'], days: 2 } },
-    { t: 'Мото по ґрунтовках', s: 'Полонини й ліси', ic: 'moto', cls: 'card ol', o: { hob: ['offroad', 'views'], mode: 'moto', dirt: 80, days: 2 } },
+    { t: 'Вело лісом', s: 'Ґрунтовки й стежки', ic: 'bike', cls: 'card ol', o: { hob: ['offroad', 'mushrooms', 'views'], mode: 'bike', dirt: 80, days: 1 } },
     { t: 'Замки за день', s: 'Історія й кава', ic: 'castle', cls: 'card sg', o: { hob: ['history'], days: 1, dirt: 0 } }
   ];
-  $('#quick').innerHTML = Q.map((q, i) => `<button class="${q.cls}" data-q="${i}" style="text-align:left;display:grid;gap:26px;padding:18px">
-    <span class="ibtn" style="${q.cls.includes('dk') || q.cls.includes('ol') ? 'background:#2a2a28;color:#fff' : 'background:#F0F0EC'}">${I(q.ic)}</span>
+  $('#quick').innerHTML = Q.map((q, i) => `<button class="${q.cls} press" data-q="${i}" style="text-align:left;display:grid;gap:26px;padding:18px">
+    <span class="ibtn" style="${q.cls.includes('dk') || q.cls.includes('ol') ? 'background:#2a2a28;color:#fff' : 'background:var(--soft)'}">${I(q.ic)}</span>
     <span><h3>${q.t}</h3><span class="sm" style="opacity:.7">${q.s}</span></span></button>`).join('');
-  $$('#quick [data-q]').forEach(b => b.onclick = () => { const q = Q[b.dataset.q].o; setForm({ hob: q.hob, days: q.days, mode: q.mode || 'car', dirt: q.dirt ?? 30, wish: '', force: null }); show('plan'); runPlan(); });
+  $$('#quick [data-q]').forEach(b => b.onclick = () => { const q = Q[b.dataset.q].o; vib(); setForm({ hob: q.hob, days: q.days, mode: q.mode || S.profile.mode || 'car', dirt: q.dirt ?? 30, wish: '', force: null }); show('plan'); runPlan(); });
   renderTrip();
-  $('#saved').innerHTML = S.saved.length ? S.saved.map(r => routeItem(r)).join('') : `<div class="card empty">Тут з'являться маршрути, які ти збережеш.</div>`;
-  $$('#saved [data-open]').forEach(b => b.onclick = () => { ROUTE = S.saved.find(r => r.id === b.dataset.open); show('route'); });
+  renderSaved();
   const picks = seasonal.map(p => ({ p, d: hav(home, p) })).sort((a, b) => a.d - b.d).slice(0, 4);
-  $('#picks').innerHTML = picks.map(({ p, d }) => placeItem(p, `${kmW(d * 1.3)} км від міста ${home.name}`)).join('');
+  $('#picks').innerHTML = picks.map(({ p, d }) => `<button class="pcard press" data-place="${p.id}">${photoBox(p, 170, `<span class="tag wh" style="position:absolute;left:12px;top:12px">${esc(REG[p.region])}</span>`)}<span class="bd2"><b style="font-size:17px;letter-spacing:-.02em">${esc(p.name)}</b><span class="m sm">${esc(distLabel(d, home))}</span><span class="tags">${p.hobbies.slice(0, 3).map(h => `<span class="tag hc" style="--hc:${HCOL[h]}">${HOB[h].name}</span>`).join('')}</span></span></button>`).join('');
+  fillPhotos($('#picks'));
+  const inst = $('#install');
+  if (inst) inst.remove();
+  if (deferredInstall) {
+    const c = document.createElement('div'); c.id = 'install'; c.className = 'card sg row sp'; c.style.marginTop = '12px';
+    c.innerHTML = `<div><h3>Встанови на телефон</h3><p class="sm">Відкривається як застосунок, працює без інтернету.</p></div><button class="btn sm press">Встановити</button>`;
+    c.querySelector('button').onclick = async () => { deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch (e) {} deferredInstall = null; c.remove(); };
+    $('#hero').after(c);
+  }
+  reveal($('#quick')); reveal($('#picks')); reveal($('#season'));
+  $('#b-night').innerHTML = I('moon'); $('#b-night').classList.toggle('on', document.documentElement.classList.contains('night'));
+}
+function distLabel(d, home) { return d < 6 ? `У ${home.loc}` : `${kmW(d * 1.3)} км від ${home.gen}`; }
+function renderSaved() {
+  const el = $('#saved');
+  el.innerHTML = S.saved.length ? S.saved.map(r => `<div class="swipe" data-sid="${esc(r.id)}"><div class="del">${I('trash')} Видалити</div>${routeItem(r)}</div>`).join('') + (S.saved.length ? '<p class="hint">Свайп уліво, щоб видалити</p>' : '')
+    : `<div class="card empty">Тут з’являться маршрути, які ти збережеш.</div>`;
+  $$('#saved [data-open]').forEach(b => b.onclick = () => { if (b.dataset.moved) return; ROUTE = S.saved.find(r => r.id === b.dataset.open); show('route'); });
+  $$('#saved .swipe').forEach(w => swipeDelete(w, () => {
+    const id = w.dataset.sid; const i = S.saved.findIndex(r => r.id === id); if (i < 0) return;
+    const [r] = S.saved.splice(i, 1); save(); renderSaved();
+    toast('Маршрут видалено', { label: 'Повернути', fn: () => { S.saved.splice(i, 0, r); save(); renderSaved(); } });
+  }));
+}
+function swipeDelete(w, onDel) {
+  const it = w.querySelector('.item'); let sx = 0, sy = 0, dx = 0, on = false, lock = null;
+  it.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; dx = 0; on = true; lock = null; it.dataset.moved = ''; }, { passive: true });
+  it.addEventListener('touchmove', e => {
+    if (!on) return; const t = e.touches[0]; const mx = t.clientX - sx, my = t.clientY - sy;
+    if (lock === null && (Math.abs(mx) > 8 || Math.abs(my) > 8)) lock = Math.abs(mx) > Math.abs(my) ? 'x' : 'y';
+    if (lock !== 'x') return;
+    dx = Math.min(0, mx); it.classList.add('drag'); it.style.transform = `translateX(${dx}px)`; if (Math.abs(dx) > 10) it.dataset.moved = '1';
+  }, { passive: true });
+  it.addEventListener('touchend', () => {
+    if (!on) return; on = false; it.classList.remove('drag');
+    if (dx < -110) { vib(15); it.style.transform = 'translateX(-110%)'; setTimeout(onDel, 260); }
+    else it.style.transform = '';
+    setTimeout(() => { it.dataset.moved = ''; }, 50);
+  });
 }
 function routeItem(r) {
-  return `<button class="item" data-open="${esc(r.id)}"><span class="th" style="background:${r.style === 'adv' ? 'var(--dark)' : r.style === 'easy' ? 'var(--sage)' : 'var(--olive)'}"><span style="position:absolute;inset:0;display:grid;place-items:center;color:${r.style === 'easy' ? '#141414' : '#fff'}">${I(MODES[r.opts.mode].icon)}</span></span>
-  <span class="tx"><b>${esc(r.title || r.stops.map(s => PL[s.id]?.name).join(' → '))}</b><span class="m sm">${kmW(r.km)} км · ${r.opts.days} ${r.opts.days === 1 ? 'день' : 'дні'} · ${esc(ST[r.opts.from].name)}</span></span><span class="go">${I('next')}</span></button>`;
+  const n = r.stops.length;
+  return `<button class="item press" data-open="${esc(r.id)}"><span class="th" style="background:${r.style === 'adv' ? 'var(--dark)' : r.style === 'easy' ? 'var(--sage)' : 'var(--olive)'};color:${r.style === 'easy' ? '#141414' : '#fff'}">${I(MODES[r.opts.mode].icon)}</span>
+  <span class="tx"><b>${esc(r.stops.map(s => PL[s.id].name).join(' → '))}</b><span class="m sm">${kmW(r.km)} км · ${r.opts.days} ${plural(r.opts.days, 'день', 'дні', 'днів')} · від ${esc(r.opts.geo ? 'твого місця' : ST[r.opts.from].gen)}</span></span><span class="go">${I('next')}</span></button>`;
 }
 function placeItem(p, sub) {
-  return `<button class="item" data-place="${p.id}">${thumb(p)}<span class="tx"><b>${esc(p.name)}</b><span class="m sm">${esc(sub || REG[p.region])}</span>
-  <span class="tags" style="margin-top:4px">${p.hobbies.slice(0, 3).map(h => `<span class="tag">${HOB[h].name}</span>`).join('')}</span></span><span class="go">${I('next')}</span></button>`;
+  const fav = S.favs.includes(p.id), vis = !!S.visited[p.id];
+  return `<button class="item press" data-place="${p.id}">${thumb(p)}<span class="tx"><b>${esc(p.name)}</b><span class="m sm">${esc(sub || REG[p.region])}${vis ? ' · відвідано' : ''}</span>
+  <span class="tags" style="margin-top:4px">${p.hobbies.slice(0, 3).map(h => `<span class="tag hc" style="--hc:${HCOL[h]}">${HOB[h].name}</span>`).join('')}${fav ? `<span class="tag g">${I('heart')}</span>` : ''}</span></span><span class="go">${I('next')}</span></button>`;
 }
 function renderTrip() {
   const t = S.trip; const el = $('#trip-active');
   if (!t) { el.innerHTML = ''; return; }
   const back = new Date(t.back); const late = Date.now() > back.getTime();
-  el.innerHTML = `<div class="card ${late ? 'dk' : 'sg'}" style="margin-top:12px;display:grid;gap:12px">
-   <div class="row sp"><span class="tag ${late ? 'w' : ''}" style="${late ? '' : 'background:#fff'}">${I('shield')} Безпечна поїздка</span><span class="sm">${late ? 'Час повернення минув' : 'Повернення о ' + back.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })}</span></div>
+  const when = back.toDateString() === now.toDateString() ? back.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' }) : `${back.getDate()} ${MONTHS[back.getMonth()]}, ${back.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })}`;
+  el.innerHTML = `<div class="card ${late ? 'dk' : 'sg'} rv" style="margin-top:12px;display:grid;gap:12px">
+   <div class="row sp wrap"><span class="tag ${late ? 'w' : 'wh'}">${I('shield')} Безпечна поїздка</span><span class="sm">${late ? 'Час повернення минув' : 'Повернення: ' + esc(when)}</span></div>
    <h3>${esc(t.title)}</h3>
-   <div class="row"><button class="btn sm ${late ? 'sg' : ''}" id="trip-done">Я повернувся</button><button class="btn sm ln" id="trip-msg">Повідомлення</button></div></div>`;
-  $('#trip-done').onclick = () => { S.trip = null; save(); renderTrip(); toast('Добре, що ти вдома'); };
+   <div class="row wrap"><button class="btn sm ${late ? 'sg' : ''} press" id="trip-done">Я вдома</button><button class="btn sm ln press" id="trip-msg">${I('copy')} Повідомлення</button></div></div>`;
+  $('#trip-done').onclick = () => { S.trip = null; save(); renderTrip(); vib(20); toast('Добре, що ти вдома'); };
   $('#trip-msg').onclick = () => copy(t.msg);
 }
 
 /* ---------- форма планувальника ---------- */
-function setForm(o) {
-  Object.assign(F, o);
-  if (o.hob) F.hob = new Set(o.hob);
-  syncForm();
-}
+function setForm(o) { Object.assign(F, o); if (o.hob) F.hob = new Set(o.hob); syncForm(); }
+function knob(seg) { const b = seg.querySelector('[aria-pressed=true]'); const k = seg.querySelector('.knob'); if (!b || !k) return; const i = [...seg.querySelectorAll('button')].indexOf(b); k.style.transform = `translateX(calc(${i * 100}% + ${i * 4}px))`; }
 function syncForm() {
-  $('#wish').value = F.wish; $('#from').value = F.from; $('#days').value = String(F.days); $('#dirt').value = F.dirt;
+  $('#wish').value = F.wish; $('#from').value = F.from === 'geo' && !GEO ? S.profile.home : F.from; $('#days').value = String(F.days); $('#dirt').value = F.dirt;
   $$('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === F.mode));
+  $$('#region button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === (F.region || 'any')));
   $$('#hob button').forEach(b => b.setAttribute('aria-pressed', F.hob.has(b.dataset.h)));
+  knob($('#mode')); knob($('#region'));
   dirtLabel();
 }
-function dirtLabel() { const v = +$('#dirt').value; $('#dirt-l').textContent = v <= 20 ? 'тільки асфальт' : v <= 50 ? 'можна ґрунтовки' : v <= 80 ? 'більше ґрунтовок' : 'максимум бездоріжжя'; }
+function dirtLabel() { const v = +$('#dirt').value; $('#dirt').style.setProperty('--p', v + '%'); $('#dirt-l').textContent = v <= 20 ? 'тільки асфальт' : v <= 50 ? 'можна ґрунтовки' : v <= 80 ? 'більше ґрунтовок' : 'максимум бездоріжжя'; }
 function initForm() {
-  $('#from').innerHTML = D.starts.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-  $('#p-home').innerHTML = $('#from').innerHTML;
-  $('#mode').innerHTML = Object.entries(MODES).map(([k, m]) => `<button type="button" data-m="${k}" aria-pressed="false">${I(m.icon)}<span>${m.name}</span></button>`).join('');
-  $('#hob').innerHTML = D.hobbies.map(h => `<button type="button" class="chip" data-h="${h.id}" aria-pressed="false">${I(h.icon)}${h.name}</button>`).join('');
-  const EX = ['Білі й намет на 2 дні', 'Мото по полонинах', 'Риба і зорі', 'Замки на день'];
-  $('#wish-ex').innerHTML = EX.map(x => `<button type="button" class="tag" data-ex="${esc(x)}" style="min-height:36px">${esc(x)}</button>`).join('');
-  $$('#wish-ex [data-ex]').forEach(b => b.onclick = () => { $('#wish').value = b.dataset.ex; applyWish(); });
+  $('#from').innerHTML = `<option value="geo">Де я зараз</option>` + D.starts.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  $('#p-home').innerHTML = D.starts.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  const segHtml = (attr) => '<span class="knob"></span>' + Object.entries(MODES).map(([k, m]) => `<button type="button" data-${attr}="${k}" aria-pressed="false">${I(m.icon)}<span>${m.name}</span></button>`).join('');
+  $('#mode').innerHTML = segHtml('m');
+  $('#p-mode').innerHTML = segHtml('pm');
+  $('#region').innerHTML = '<span class="knob"></span>' + [['any', 'Будь-куди'], ['volyn', 'Волинь'], ['zak', 'Закарпаття']].map(([k, n]) => `<button type="button" data-r="${k}" aria-pressed="false">${n}</button>`).join('');
+  $('#hob').innerHTML = D.hobbies.map(h => `<button type="button" class="chip hc" style="--hc:${HCOL[h.id]}" data-h="${h.id}" aria-pressed="false">${I(h.icon)}${h.name}</button>`).join('');
+  const EX = ['Білі й намет на 2 дні', 'Мото по полонинах', 'Риба і зорі з Маневичів', 'Замки на один день'];
+  $('#wish-ex').innerHTML = EX.map(x => `<button type="button" class="tag press" data-ex="${esc(x)}" style="min-height:36px">${esc(x)}</button>`).join('');
+  $$('#wish-ex [data-ex]').forEach(b => b.onclick = () => { $('#wish').value = b.dataset.ex; F.hob = new Set(); applyWish(); vib(); });
   $('#go-plan').innerHTML = `${I('spark')} Скласти маршрут`;
-  $$('#mode button').forEach(b => b.onclick = () => { F.mode = b.dataset.m; syncForm(); });
-  $$('#hob button').forEach(b => b.onclick = () => { const h = b.dataset.h; F.hob.has(h) ? F.hob.delete(h) : F.hob.add(h); syncForm(); });
+  $$('#mode button').forEach(b => b.onclick = () => { F.mode = b.dataset.m; vib(); syncForm(); });
+  $$('#region button').forEach(b => b.onclick = () => { F.region = b.dataset.r; vib(); syncForm(); });
+  $$('#hob button').forEach(b => b.onclick = () => { const h = b.dataset.h; F.hob.has(h) ? F.hob.delete(h) : F.hob.add(h); vib(); syncForm(); });
   $('#dirt').oninput = () => { F.dirt = +$('#dirt').value; dirtLabel(); };
-  $('#from').onchange = () => F.from = $('#from').value;
+  $('#from').onchange = async () => {
+    if ($('#from').value === 'geo') {
+      const g = await getGeo();
+      if (g) { F.from = 'geo'; toast('Старт: твоє місце'); } else { F.from = S.profile.home; $('#from').value = F.from; toast('Не вдалося визначити, де ти'); }
+    } else F.from = $('#from').value;
+  };
   $('#days').onchange = () => F.days = +$('#days').value;
   $('#wish').addEventListener('change', applyWish);
-  $('#plan-form').onsubmit = e => { e.preventDefault(); applyWish(); runPlan(); };
+  $('#wish').addEventListener('input', () => { F.wish = $('#wish').value; });
+  $('#plan-form').onsubmit = e => { e.preventDefault(); applyWish(); vib(12); runPlan(); };
   syncForm();
+}
+function renderPlanView() { syncForm(); }
+function getGeo() {
+  return new Promise(res => {
+    if (!navigator.geolocation) return res(null);
+    try {
+      navigator.geolocation.getCurrentPosition(p => {
+        const pt = { lat: p.coords.latitude, lon: p.coords.longitude };
+        const near = ST[nearestStartId(pt)];
+        if (hav(near, pt) > 400) { res(null); return; }
+        GEO = { id: 'geo', name: 'Твоє місце', gen: 'твого місця', loc: 'тебе', lat: pt.lat, lon: pt.lon, region: near.region };
+        res(GEO);
+      }, () => res(null), { timeout: 8000, maximumAge: 600000 });
+    } catch (e) { res(null); }
+  });
 }
 function applyWish() {
   F.wish = $('#wish').value;
   const r = parseWish(F.wish);
   r.hob.forEach(h => F.hob.add(h));
+  r.neg.forEach(h => F.hob.delete(h));
   if (r.mode) F.mode = r.mode;
   if (r.days) F.days = r.days;
   if (r.from) F.from = r.from;
-  F.region = r.region;
+  if (r.region) F.region = r.region;
   if (r.hob.includes('offroad') && F.dirt < 60) F.dirt = 70;
+  if (r.neg.includes('offroad')) F.dirt = Math.min(F.dirt, 20);
   syncForm();
   return r;
 }
+const STEPS = ['Читаю побажання', 'Шукаю місця в перевіреній базі', 'Рахую кілометри й час', 'Перевіряю сезон і заборони'];
+let planRun = 0;
 function runPlan() {
-  const out = $('#plan-out');
-  const parsed = parseWish(F.wish);
+  const out = $('#plan-out'); const run = ++planRun;
   const heard = [...F.hob].map(h => HOB[h].name.toLowerCase());
-  out.innerHTML = `<div class="ai think"><div class="dots"><i></i><i></i><i></i></div><span>Підбираю місця з бази, рахую кілометри й перевіряю заборони…</span></div>`;
-  out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  out.innerHTML = `<div class="ai"><div class="steps" style="flex:1">${STEPS.map(s => `<div><i></i>${s}</div>`).join('')}</div></div><div class="skel"></div>`;
+  setTimeout(() => out.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }), 30);
+  const rows = out.querySelectorAll('.steps div');
+  const T = RM ? 0 : 280;
+  rows.forEach((r, i) => { setTimeout(() => { if (run !== planRun) return; if (i) rows[i - 1].className = 'ok'; r.className = 'on'; }, i * T); });
   setTimeout(() => {
+    if (run !== planRun) return;
+    rows.forEach(r => r.className = 'ok');
     const off = [...F.hob].filter(h => !hIn(h));
     let alt = false;
-    PLAN = plan({ ...F, region: F.region || parsed.region });
-    if (!PLAN.length && off.length) {
-      const sh = new Set([...F.hob].filter(hIn).concat(WINTER_HOB[MONTH] || ['views', 'history']));
-      PLAN = plan({ ...F, hob: sh, region: F.region || parsed.region }); alt = PLAN.length > 0;
+    const opts = { ...F, hob: new Set(F.hob) };
+    F.force = null;
+    PLAN = plan(opts);
+    if (!PLAN.length && F.hob.size) {
+      const sh = new Set([...F.hob].filter(hIn).concat(SEASON_HOB[MONTH] || ['views', 'history']));
+      PLAN = plan({ ...opts, hob: sh, force: null }); alt = PLAN.length > 0;
     }
-    const offTxt = off.length ? `<div class="warn">${I('alert')}<div><b>Зараз не сезон: ${esc(off.map(h => HOB[h].name.toLowerCase()).join(', '))}</b><p>${alt ? 'Тому я підібрав те, що в сезоні у ' + esc(MONTHS_N[MONTH - 1].toLowerCase().replace(/ень$/, 'ні').replace(/ий$/, 'ому')) + '.' : 'Ці заняття я врахував слабше.'}</p></div></div>` : '';
-    const coldTxt = ['moto', 'bike'].includes(F.mode) && [11,12,1,2,3].includes(MONTH) ? `<div class="warn">${I('alert')}<div><b>Холодний сезон</b><p>Дорога може бути слизькою, а світловий день короткий. Плануй повернення засвітла.</p></div></div>` : '';
+    if (!PLAN.length && F.region !== 'any') { PLAN = plan({ ...opts, region: 'any', force: null }); if (PLAN.length) alt = 'region'; }
+    const offTxt = off.length ? `<div class="warn">${I('alert')}<div><b>Зараз не сезон: ${esc(off.map(h => HOB[h].name.toLowerCase()).join(', '))}</b><p>${alt === true ? `Тому я підібрав те, що в сезоні в ${MONTHS_IN[MONTH - 1]}.` : 'Ці побажання я врахував слабше.'}</p></div></div>` : '';
+    const regTxt = alt === 'region' ? `<div class="warn">${I('alert')}<div><b>У вибраному регіоні нічого не знайшлося</b><p>Показую варіанти з усієї бази.</p></div></div>` : '';
+    const coldTxt = ['moto', 'bike'].includes(F.mode) && [11, 12, 1, 2, 3].includes(MONTH) ? `<div class="warn">${I('alert')}<div><b>Холодний сезон</b><p>Дорога може бути слизькою, а світловий день короткий. Плануй повернення засвітла.</p></div></div>` : '';
     if (!PLAN.length) {
-      out.innerHTML = `<div class="card empty"><h3 style="color:var(--ink);margin-bottom:8px">Нічого не знайшлося</h3>Спробуй інше місто старту, більше днів або інші хобі. Деякі заняття зараз не в сезоні.</div>`;
+      out.innerHTML = `<div class="card empty rv"><h3 style="color:var(--ink);margin-bottom:8px">Нічого не знайшлося</h3>Спробуй інше місто, більше днів або інший транспорт. Для велосипеда радіус невеликий: до ${kmW(MODES.bike.day * F.days / 2.1)} км від старту.</div>`;
       return;
     }
-    out.innerHTML = `<div class="ai">${I('spark')} <b>Зрозумів так:</b> ${esc(MODES[F.mode].name.toLowerCase())}, ${F.days} ${F.days === 1 ? 'день' : 'дні'}, з міста ${esc(ST[F.from].name)}${heard.length ? ', ' + esc(heard.join(', ')) : ''}. Ось ${PLAN.length} ${PLAN.length === 1 ? 'варіант' : 'варіанти'}.</div>${offTxt}${coldTxt}
-      ${PLAN.map((v, i) => variantCard(v, i)).join('')}`;
-    $$('#plan-out [data-v]').forEach(b => b.onclick = () => { ROUTE = toSaved(PLAN[b.dataset.v]); S.last = ROUTE; save(); show('route'); });
-  }, 650);
+    const n = PLAN.length;
+    out.innerHTML = `<div class="ai">${I('spark')}<div><b>Зрозумів так:</b> ${esc(MODE_IN[F.mode])}, ${F.days} ${plural(F.days, 'день', 'дні', 'днів')}, від ${esc(fromGen(F.from))}${heard.length ? ', ' + esc(heard.join(', ')) : ''}${F.region !== 'any' ? ', ' + esc(REG[F.region]) : ''}. ${n === 1 ? 'Ось варіант.' : `Ось ${n} ${plural(n, 'варіант', 'варіанти', 'варіантів')}.`}</div></div>${offTxt}${regTxt}${coldTxt}
+      <div class="vcar" id="vcar">${PLAN.map((v, i) => variantCard(v, i)).join('')}</div>
+      ${n > 1 ? `<div class="dots" id="vdots">${PLAN.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div><p class="hint">Гортай варіанти ${I('swipe')}</p>` : ''}`;
+    if (n === 1) $('#vcar').style.gridAutoColumns = '100%';
+    $$('#plan-out [data-v]').forEach(b => b.onclick = () => { vib(); ROUTE = toSaved(PLAN[b.dataset.v]); S.last = ROUTE; save(); show('route'); });
+    const car = $('#vcar');
+    car.addEventListener('scroll', () => { const i = Math.round(car.scrollLeft / (car.firstElementChild.offsetWidth + 12)); $$('#vdots i').forEach((d, j) => d.classList.toggle('on', i === j)); }, { passive: true });
+    reveal(out);
+    PLAN.forEach((v, i) => countUp($(`#vk${i}`), v.km, x => kmW(x)));
+  }, STEPS.length * T + (RM ? 0 : 250));
 }
 function variantCard(v, i) {
   const cls = v.style === 'adv' ? 'dark' : v.style === 'easy' ? 'sage' : 'light';
   const tot = v.surf.asphalt + v.surf.gravel + v.surf.dirt || 1;
+  const n = v.stops.length; const show = v.stops.slice(0, 4);
   return `<button class="var ${cls}" data-v="${i}">
-   <div class="row sp"><span class="tag ${cls === 'light' ? 'g' : ''}" style="${cls === 'sage' ? 'background:rgba(255,255,255,.55)' : ''}">${esc(v.name)}</span><span class="go" style="width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:${cls === 'dark' ? '#2a2a28' : cls === 'sage' ? 'rgba(255,255,255,.55)' : '#F0F0EC'}">${I('next')}</span></div>
-   <h3>${v.stops.map(s => esc(s.p.name)).join(' <span style="opacity:.45">→</span> ')}</h3>
-   <div class="kpis"><span class="big">${kmW(v.km)}<small>км</small></span><span class="big">${fmtH(v.drive).replace(/ хв/, '<small>хв</small>').replace(/ год/, '<small>год</small>')}</span><span class="big">${v.stops.length}<small>зуп.</small></span></div>
-   <div class="bar">${barSpans(v.surf, tot)}</div>
+   <div class="row sp"><span class="tag ${cls === 'light' ? 'g' : cls === 'sage' ? 'wh' : ''}">${esc(v.name)}</span><span class="go" style="background:${cls === 'dark' ? '#2a2a28' : cls === 'sage' ? 'rgba(255,255,255,.55)' : 'var(--soft)'}">${I('next')}</span></div>
+   <div class="stops">${show.map((s, j) => `<span><em>${j + 1}</em>${esc(s.p.name)}</span>`).join('')}${n > 4 ? `<span class="m sm" style="font-weight:500">і ще ${n - 4}</span>` : ''}</div>
+   <div class="kpis"><span class="big"><span id="vk${i}">0</span><small>км</small></span><span class="big" style="font-size:26px">${esc(fmtH(v.drive))}</span></div>
+   <div><div class="bar">${barSpans(v.surf, tot)}</div><p class="sm" style="margin-top:8px;opacity:.65">${n} ${plural(n, 'зупинка', 'зупинки', 'зупинок')} · у дорозі ${esc(fmtH(v.drive))}</p></div>
   </button>`;
 }
 const barSpans = (sf, tot) => `<span style="width:${sf.asphalt / tot * 100}%;background:var(--asph)"></span><span style="width:${sf.gravel / tot * 100}%;background:var(--sage)"></span><span style="width:${sf.dirt / tot * 100}%;background:var(--olive)"></span>`;
 function toSaved(v) {
-  return { id: v.id, style: v.style, name: v.name, title: '', opts: v.opts, km: v.km, drive: v.drive, stay: v.stay, surf: v.surf, legs: v.legs, real: false, geom: null,
+  return { id: v.id, style: v.style, name: v.name, opts: v.opts, km: v.km, drive: v.drive, stay: v.stay, surf: v.surf, legs: v.legs, real: false, geom: null,
     stops: v.stops.map(s => ({ id: s.p.id, why: s.why })), warns: v.warns, note: narrative(v), created: Date.now() };
 }
+function recompute(r) {
+  const st = routeStart(r); const stops = r.stops.map(s => PL[s.id]);
+  const tm = timeOf(r.opts, st, stops);
+  Object.assign(r, { km: tm.km, drive: tm.drive, stay: tm.stay, surf: tm.surf, legs: tm.legs, real: false, geom: null });
+  const w = new Set(); stops.forEach(p => p.legal.forEach(x => w.add(x))); if (r.opts.mode === 'car' && stops.some(p => p.access === 'dirt')) w.add('_cardirt'); if (stops.some(p => p.access === 'foot')) w.add('_foot');
+  r.warns = [...w];
+}
+const routeStart = r => r.opts.geo ? { ...r.opts.geo, name: 'Твоє місце', gen: 'твого місця' } : ST[r.opts.from];
 
 /* ---------- маршрут ---------- */
 function renderRoute() {
-  const r = ROUTE; const st = ST[r.opts.from];
-  const stops = r.stops.map(s => PL[s.id]).filter(Boolean);
-  const tot = r.surf.asphalt + r.surf.gravel + r.surf.dirt || 1;
+  const r = ROUTE; const st = routeStart(r);
+  const stops = r.stops.map(s => PL[s.id]);
   const isSaved = S.saved.some(x => x.id === r.id);
-  $('#b-back').innerHTML = I('back'); $('#b-back2').innerHTML = I('back');
-  $('#route-actions').innerHTML = `<button class="ibtn" id="r-save" aria-label="${isSaved ? 'Прибрати зі збережених' : 'Зберегти'}" style="${isSaved ? 'background:var(--olive);color:#fff' : ''}">${I('save')}</button><button class="ibtn dk" id="r-trip" aria-label="Почати поїздку">${I('shield')}</button>`;
-  const days = daysSplit({ stops, opts: r.opts });
-  const warnKeys = r.warns.filter(w => D.legal[w]);
-  let idx = 0;
+  $('#route-actions').innerHTML = `<button class="ibtn press" id="r-share" aria-label="Поділитися">${I('share')}</button><button class="ibtn press ${isSaved ? 'on' : ''}" id="r-save" aria-label="${isSaved ? 'Прибрати зі збережених' : 'Зберегти маршрут'}">${I('save')}</button>`;
   $('#route').innerHTML = `
-   <span class="tag g" style="margin-bottom:10px">${esc(r.name)} · ${esc(MODES[r.opts.mode].name)}</span>
-   <h1 style="margin:10px 0 16px">${esc(st.name)} <span class="m">→ ${stops.length} ${stops.length === 1 ? 'місце' : stops.length < 5 ? 'місця' : 'місць'}</span></h1>
+   <span class="tag g">${esc(r.name)} · ${esc(MODES[r.opts.mode].name)} · ${r.opts.days} ${plural(r.opts.days, 'день', 'дні', 'днів')}</span>
+   <h1 style="margin:12px 0 16px">${esc(st.name)} <span class="m">· ${stops.length} ${plural(stops.length, 'місце', 'місця', 'місць')}</span></h1>
    <div class="mapw" id="route-map-w"><div class="map" id="route-map"></div></div>
-   <div class="card dk" style="margin-top:12px;display:grid;gap:16px">
-     <div class="kpis"><span class="big" id="r-km">${kmW(r.km)}<small>км</small></span><span class="big" id="r-h" style="font-size:32px">${esc(fmtH(r.drive))}</span></div>
+   <div id="route-body"></div>`;
+  $('#r-save').onclick = () => { const i = S.saved.findIndex(x => x.id === r.id); vib(12); if (i >= 0) { S.saved.splice(i, 1); toast('Прибрав зі збережених'); } else { S.saved.unshift(r); toast('Маршрут збережено'); } save(); $('#r-save').classList.toggle('on', i < 0); };
+  $('#r-share').onclick = () => shareRoute(r);
+  renderRouteBody(true);
+  if (maps.route) { try { maps.route.remove(); } catch (e) {} maps.route = null; }
+  maps.route = makeMap($('#route-map'), m => drawRoute(m, r, st, stops));
+}
+function renderRouteBody(first) {
+  const r = ROUTE; const st = routeStart(r); const stops = r.stops.map(s => PL[s.id]);
+  const tot = r.surf.asphalt + r.surf.gravel + r.surf.dirt || 1;
+  const days = daysSplit(stops.length, r.opts.days);
+  const warnKeys = r.warns.filter(w => D.legal[w]);
+  const extra = [];
+  if (r.warns.includes('_cardirt')) extra.push({ title: 'Ґрунтовки на легковику', text: 'Частина місць має ґрунтовий під’їзд. Після дощу краще не ризикувати.' });
+  if (r.warns.includes('_foot')) extra.push({ title: 'Останній відрізок пішки', text: 'До деяких точок можна дійти лише стежкою. Час на місці вже враховує підйом.' });
+  if (r.warns.includes('_long')) extra.push({ title: 'Довго за кермом', text: 'Дорога займає більше, ніж зазвичай комфортно. Прибери зайву зупинку або додай день.' });
+  const allW = warnKeys.map(w => D.legal[w]).concat(extra);
+  const stars = r.stops.some(s => (s.why || []).includes('stars'));
+  const moon = moonIllum(nextWeekend().sat);
+  $('#route-body').innerHTML = `
+   <div class="card dk topo" style="margin-top:12px;display:grid;gap:16px">
+     <div class="kpis"><span class="big"><span id="r-km">${kmW(r.km)}</span><small>км</small></span><span class="big" style="font-size:30px">${esc(fmtH(r.drive))}</span><span class="sm" style="color:#9a9a94">у дорозі</span></div>
      <div><div class="bar">${barSpans(r.surf, tot)}</div>
-     <div class="legend"><span><i style="background:#fff"></i>Асфальт ${kmW(r.surf.asphalt)} км</span><span><i style="background:var(--sage)"></i>Ґрунт ${kmW(r.surf.gravel)} км</span><span><i style="background:var(--olive)"></i>Бездоріжжя ${kmW(r.surf.dirt)} км</span></div></div>
-     <p class="sm" id="r-src" style="color:#9a9a94">${r.real ? 'Кілометраж за дорогами OpenStreetMap. Покриття оцінене.' : 'Кілометраж і покриття оцінені за прямою з поправкою на дороги.'}</p>
+     <div class="legend"><span><i style="background:#fff"></i>Асфальт ${kmW(r.surf.asphalt)} км</span><span><i style="background:var(--sage)"></i>Ґрунт ${kmW(r.surf.gravel)} км</span><span><i style="background:var(--olive);outline:1px solid #555"></i>Бездоріжжя ${kmW(r.surf.dirt)} км</span></div></div>
+     <p class="sm" style="color:#9a9a94">${r.real === true ? 'Відстань за дорогами OpenStreetMap, покриття оцінене.' : 'Відстань і покриття оцінені приблизно. Точна відстань з’явиться, коли завантажиться маршрут.'}</p>
+     <div class="grid2"><a class="btn sm sg press" style="width:100%" href="${gmapsDir(r)}" target="_blank" rel="noopener">${I('nav')} Навігація</a><button class="btn sm press" style="width:100%;background:#2a2a28" id="r-trip">${I('shield')} Почати</button></div>
    </div>
-   <div class="ai" style="margin-top:12px">${I('spark')} ${r.note}</div>
-   ${warnKeys.length ? `<div class="sec"><h2>Перевір перед виїздом</h2></div><div class="stack">${warnKeys.map(w => `<div class="warn">${I('alert')}<div><b>${esc(D.legal[w].title)}</b><p>${esc(D.legal[w].text)}</p></div></div>`).join('')}${r.warns.includes('_cardirt') ? `<div class="warn">${I('alert')}<div><b>Ґрунтовки на легковику</b><p>Частина місць має ґрунтовий під'їзд. Після дощу краще не ризикувати.</p></div></div>` : ''}</div>` : ''}
+   <div class="ai" style="margin-top:12px">${I('spark')}<div id="r-note"></div></div>
+   <div class="sec"><h2>Погода</h2><span class="m sm">${esc(weekendLabel())}</span></div>
+   <div class="card" id="wx"><div class="skel" style="height:96px"></div></div>
+   <div class="sec"><h2>Профіль висоти</h2></div>
+   <div class="card" id="elev"><div class="skel" style="height:110px"></div></div>
+   ${stars ? `<div class="card row" style="margin-top:12px">${I('moon')}<p class="sm">Місяць у суботу освітлений на ${moon.illum}%. ${moon.illum < 35 ? 'Темна ніч, зорі буде видно добре.' : moon.illum < 70 ? 'Зорі видно, але краще дивитися після заходу Місяця.' : 'Яскравий Місяць заважатиме зорям.'}</p></div>` : ''}
+   ${allW.length ? `<div class="sec"><h2>Перевір перед виїздом</h2><span class="m sm">${allW.length}</span></div><div class="stack">${allW.map(w => `<div class="warn">${I('alert')}<div><b>${esc(w.title)}</b><p>${esc(w.text)}</p></div></div>`).join('')}</div>` : ''}
    ${days.map((d, di) => `<div class="sec"><h2>${days.length > 1 ? 'День ' + (di + 1) : 'План дня'}</h2></div><div class="card"><div class="tl">
-     ${di === 0 ? `<div class="st"><span class="n h">${I('home', 2)}</span><div><b>Старт: ${esc(st.name)}</b></div></div>` : ''}
-     ${d.map(i => { const p = stops[i]; const leg = r.legs[i]; idx++; return `<div class="st"><span class="n">${i + 1}</span><div style="display:grid;gap:6px"><p class="leg">${kmW(leg.km)} км · ${esc(fmtH(leg.h))} у дорозі</p>
+     ${di === 0 ? `<div class="st"><span class="n h">${I('home', 2)}</span><div style="align-self:center"><b>Старт: ${esc(st.name)}</b></div><span></span></div>` : ''}
+     ${d.map(i => { const p = stops[i]; const leg = r.legs[i] || { km: 0, h: 0 }; return `<div class="st"><span class="n">${i + 1}</span><div style="display:grid;gap:6px"><p class="leg">${kmW(leg.km)} км · ${esc(fmtH(leg.h))} у дорозі</p>
        <button data-place="${p.id}" style="text-align:left"><b>${esc(p.name)}</b> <span class="m sm">· ${esc(fmtH(p.stay || 2))} на місці</span></button>
-       <p class="sm m">${esc(p.tip)}</p><div class="tags">${(r.stops[i].why || []).map(h => `<span class="tag g">${HOB[h].name}</span>`).join('')}</div></div></div>`; }).join('')}
-     ${di === days.length - 1 ? `<div class="st"><span class="n h">${I('home', 2)}</span><div><p class="leg">${kmW(r.legs[r.legs.length - 1].km)} км назад</p><b>Фініш: ${esc(st.name)}</b></div></div>` : `<div class="st"><span class="n h">${I('tent', 2)}</span><div><b>Ночівля</b><p class="sm m">${stops[d[d.length - 1]].hobbies.includes('camp') ? 'Намет у дозволеному місці біля «' + esc(stops[d[d.length - 1]].name) + '»' : 'Житло поблизу «' + esc(stops[d[d.length - 1]].name) + '». Шукай заздалегідь.'}</p></div></div>`}
+       <p class="sm m">${esc(p.tip)}</p><div class="tags">${(r.stops[i].why || []).map(h => `<span class="tag hc" style="--hc:${HCOL[h]}">${HOB[h].name}</span>`).join('')}</div></div>${stops.length > 1 ? `<button class="x press" data-rm="${i}" aria-label="Прибрати ${esc(p.name)}">${I('x')}</button>` : '<span></span>'}</div>`; }).join('')}
+     ${di === days.length - 1 ? `<div class="st"><span class="n h">${I('home', 2)}</span><div><p class="leg">${kmW((r.legs[r.legs.length - 1] || { km: 0 }).km)} км назад</p><b>Фініш: ${esc(st.name)}</b></div><span></span></div>` : `<div class="st"><span class="n h">${I('tent', 2)}</span><div><b>Ночівля</b><p class="sm m">${stops[d[d.length - 1]].hobbies.includes('camp') && hIn('camp') ? 'Намет у дозволеному місці біля «' + esc(stops[d[d.length - 1]].name) + '»' : 'Житло поблизу «' + esc(stops[d[d.length - 1]].name) + '». Шукай заздалегідь.'}</p></div><span></span></div>`}
    </div></div>`).join('')}
    <div class="sec"><h2>Що взяти</h2></div>
    <div class="card"><div class="tags">${packList(r, stops).map(x => `<span class="tag" style="font-size:13px;padding:8px 14px">${esc(x)}</span>`).join('')}</div></div>
    <div class="sec"><h2>Експорт</h2></div>
-   <div class="grid2"><button class="btn ln" id="gpx-copy">${I('copy')} GPX</button><button class="btn ln" id="gpx-dl">${I('route')} Файл GPX</button></div>
-   <p class="m sm" style="margin:10px 4px 0">GPX відкривається в OsmAnd, Locus, Organic Maps, Garmin.</p>
-   <div style="margin-top:18px"><button class="btn" id="r-trip2">${I('shield')} Почати поїздку</button></div>`;
-  $('#r-save').onclick = () => { const i = S.saved.findIndex(x => x.id === r.id); if (i >= 0) { S.saved.splice(i, 1); toast('Прибрав зі збережених'); } else { S.saved.unshift(r); toast('Маршрут збережено'); } save(); renderRoute(); };
-  $('#r-trip').onclick = $('#r-trip2').onclick = () => openTrip(r);
+   <div class="grid2"><button class="btn ln press" id="gpx-dl">${I('download')} GPX</button><button class="btn ln press" id="gpx-copy">${I('copy')} Копіювати</button></div>
+   <p class="m sm" style="margin:10px 4px 0">GPX відкривається в OsmAnd, Locus, Organic Maps і Garmin.</p>`;
+  const note = $('#r-note');
+  if (first && !RM) typeText(note, r.note); else note.innerHTML = r.note;
+  $('#r-trip').onclick = () => openTrip(r);
   $('#gpx-copy').onclick = () => copy(gpx(r));
-  $('#gpx-dl').onclick = () => { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([gpx(r)], { type: 'application/gpx+xml' })); a.download = 'marshrut.gpx'; document.body.appendChild(a); a.click(); a.remove(); toast('Файл GPX готовий'); } catch (e) { copy(gpx(r)); } };
-  if (maps.route) { maps.route.remove(); maps.route = null; }
-  maps.route = makeMap($('#route-map'), m => drawRoute(m, r, st, stops));
+  $('#gpx-dl').onclick = () => { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([gpx(r)], { type: 'application/gpx+xml' })); a.download = 'vyhidni-marshrut.gpx'; document.body.appendChild(a); a.click(); a.remove(); toast('Файл GPX збережено'); } catch (e) { copy(gpx(r)); } };
+  $$('#route-body [data-rm]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.rm; const removed = r.stops.splice(i, 1)[0]; vib(15);
+    recompute(r); if (S.saved.some(x => x.id === r.id)) save(); S.last = r; save();
+    renderRoute();
+    toast(`Прибрав «${PL[removed.id].name}»`, { label: 'Повернути', fn: () => { r.stops.splice(i, 0, removed); recompute(r); S.last = r; save(); renderRoute(); } });
+  });
+  if (first) { countUp($('#r-km'), r.km, x => kmW(x)); reveal($('#route-body')); }
+  loadWeather(r, stops);
+  loadElevation(r);
+}
+function typeText(el, html) {
+  const words = html.split(/(\s+)/); let i = 0; el.classList.add('cursor');
+  const tick = () => { if (!el.isConnected) return; i += 2; el.innerHTML = words.slice(0, i).join(''); if (i < words.length) setTimeout(tick, 28); else { el.classList.remove('cursor'); el.innerHTML = html; } };
+  tick();
+}
+const WX_CODE = c => c <= 1 ? ['sun', 'Ясно'] : c <= 3 ? ['cloud', 'Хмарно'] : c <= 48 ? ['cloud', 'Туман'] : c <= 67 || (c >= 80 && c <= 82) ? ['rain', 'Дощ'] : c <= 77 || c === 85 || c === 86 ? ['snow', 'Сніг'] : ['rain', 'Гроза'];
+const wxCache = {};
+async function loadWeather(r, stops) {
+  const box = $('#wx'); if (!box) return;
+  const p = stops[0]; const wk = nextWeekend();
+  const days = Array.from({ length: r.opts.days }, (_, i) => new Date(wk.sat.getFullYear(), wk.sat.getMonth(), wk.sat.getDate() + i));
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const key = `${p.id}|${ymd(days[0])}|${days.length}`;
+  try {
+    let j = wxCache[key];
+    if (!j) {
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 7000);
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=Europe%2FKyiv&start_date=${ymd(days[0])}&end_date=${ymd(days[days.length - 1])}`;
+      const res = await fetch(url, { signal: ctl.signal }); clearTimeout(to);
+      j = await res.json(); if (!j.daily) throw 0; wxCache[key] = j;
+    }
+    if (!box.isConnected) return;
+    const dd = j.daily; const hm = s => (s || '').slice(11, 16);
+    box.innerHTML = `<p class="sm m" style="margin-bottom:10px">Біля «${esc(p.name)}»</p><div class="wx">${dd.time.map((t, i) => { const [ic, lbl] = WX_CODE(dd.weather_code[i]); const d = new Date(t + 'T12:00'); return `<div>${I(ic)}<span>${DOW[d.getDay()]}, ${d.getDate()}</span><b>${Math.round(dd.temperature_2m_max[i])}°</b><span class="m">${Math.round(dd.temperature_2m_min[i])}° · ${esc(lbl)}</span><span class="m">${I('drop', 1.6).replace('class="i"', 'class="i" style="width:12px;height:12px;color:inherit"')} ${dd.precipitation_probability_max[i] ?? 0}%</span><span class="m">${hm(dd.sunrise[i])}–${hm(dd.sunset[i])}</span></div>`; }).join('')}</div>`;
+    reveal(box.querySelector('.wx'));
+  } catch (e) { if (box.isConnected) box.innerHTML = `<p class="sm m">Прогноз зараз недоступний. Він підтягується з інтернету, коли вихідні ближчі ніж за два тижні.</p>`; }
 }
 function drawRoute(m, r, st, stops) {
   const pts = [[st.lat, st.lon], ...stops.map(p => [p.lat, p.lon]), [st.lat, st.lon]];
-  L.marker([st.lat, st.lon], { icon: pinIcon('#141414', I('home', 2), true) }).addTo(m);
-  stops.forEach((p, i) => L.marker([p.lat, p.lon], { icon: pinIcon(TYPE_PIN[p.type], i + 1) }).addTo(m).bindPopup(`<b>${esc(p.name)}</b><br>${esc(REG[p.region])}`));
-  let line; try { line = L.polyline(r.geom || pts, { color: '#43511C', weight: 4, opacity: .9, dashArray: r.geom ? null : '8 8' }).addTo(m); } catch (e) { return; }
+  L.marker([st.lat, st.lon], { icon: pinIcon('#141414', I('home', 2), 0, true) }).addTo(m);
+  stops.forEach((p, i) => L.marker([p.lat, p.lon], { icon: pinIcon(pinColor(p), i + 1, 200 + i * 120) }).addTo(m).bindPopup(`<b>${esc(p.name)}</b><br>${esc(REG[p.region])}`));
+  let line;
+  try { line = L.polyline(r.geom || pts, { color: '#43511C', weight: 4, opacity: .9, dashArray: r.geom ? null : '8 8' }).addTo(m); } catch (e) { return; }
   m.fitBounds(L.latLngBounds(pts).pad(0.18));
-  if (!r.geom && r.real !== 'fail') realRoute(r, pts, line, m);
+  if (r.geom) animateLine(line);
+  if (!r.geom && r.real !== 'fail') realRoute(r, pts, line);
 }
-async function realRoute(r, pts, line, m) {
+async function realRoute(r, pts, line) {
   const prof = r.opts.mode === 'bike' ? 'routed-bike' : 'routed-car';
   const coords = pts.map(p => p[1].toFixed(5) + ',' + p[0].toFixed(5)).join(';');
-  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 8000);
+  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 9000);
+  const rid = r.id, sig = r.stops.map(s => s.id).join(',');
   try {
     const res = await fetch(`https://routing.openstreetmap.de/${prof}/route/v1/driving/${coords}?overview=full&geometries=geojson`, { signal: ctl.signal });
     const j = await res.json(); clearTimeout(to);
     if (!j.routes || !j.routes[0]) throw 0;
+    if (ROUTE !== r || r.id !== rid || r.stops.map(s => s.id).join(',') !== sig) return;
     const rt = j.routes[0];
     r.geom = rt.geometry.coordinates.map(c => [c[1], c[0]]);
     const km = rt.distance / 1000; const k = km / (r.km || km);
-    r.km = km; ['asphalt', 'gravel', 'dirt'].forEach(x => r.surf[x] *= k); r.legs = rt.legs.map((l, i) => ({ km: l.distance / 1000, h: r.legs[i] ? r.legs[i].h * (l.distance / 1000) / (r.legs[i].km || 1) : l.duration / 3600 }));
-    r.drive = r.legs.reduce((a, b) => a + b.h, 0); r.real = true;
-    line.setLatLngs(r.geom); line.setStyle({ dashArray: null });
-    $('#r-km').innerHTML = `${kmW(r.km)}<small>км</small>`; $('#r-h').textContent = fmtH(r.drive);
-    $('#r-src').textContent = 'Кілометраж за дорогами OpenStreetMap. Покриття оцінене.';
-    if (S.saved.some(x => x.id === r.id)) save();
-  } catch (e) { clearTimeout(to); r.real = 'fail'; }
+    const md = MODES[r.opts.mode];
+    ['asphalt', 'gravel', 'dirt'].forEach(x => r.surf[x] *= k);
+    r.legs = rt.legs.map((l, i) => { const lk = l.distance / 1000; const old = r.legs[i]; const h = old && old.km ? old.h * lk / old.km : lk / md.v.asphalt; return { km: lk, h }; });
+    r.km = km; r.drive = r.legs.reduce((a, b) => a + b.h, 0); r.real = true;
+    line.setLatLngs(r.geom); line.setStyle({ dashArray: null }); animateLine(line);
+    if (S.saved.some(x => x.id === r.id) || S.last === r) save();
+    if (cur === 'route') renderRouteBody(false);
+  } catch (e) { clearTimeout(to); if (ROUTE === r) r.real = 'fail'; }
+}
+async function shareRoute(r) {
+  const st = routeStart(r); const stops = r.stops.map(s => PL[s.id]);
+  const text = `Маршрут на вихідні від ${st.gen}: ${stops.map(p => p.name).join(' → ')}. ${kmW(r.km)} км, ${fmtH(r.drive)} у дорозі.`;
+  const url = location.hostname.endsWith('github.io') ? location.href.split('#')[0] : '';
+  vib();
+  try { if (navigator.share) { await navigator.share({ title: 'Вихідні', text, url: url || undefined }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  copy(text + (url ? ' ' + url : ''));
 }
 function packList(r, stops) {
-  const h = new Set(stops.flatMap(p => p.hobbies)); const why = new Set(r.stops.flatMap(s => s.why || []));
+  const why = new Set(r.stops.flatMap(s => s.why || []));
   const L2 = ['Паспорт', 'Повербанк', 'Офлайн-мапа', 'Аптечка', 'Вода'];
-  if (why.has('mushrooms')) L2.push('Кошик і ніж', 'Довгі рукави від кліщів');
+  if (why.has('mushrooms')) L2.push('Кошик і ніж', 'Одяг із довгими рукавами від кліщів');
   if (why.has('berries')) L2.push('Контейнер для ягід');
-  if (why.has('fishing')) L2.push('Снасті й квиток рибалки, якщо треба');
+  if (why.has('fishing')) L2.push('Снасті й наживка');
   if (why.has('swim') || why.has('warm')) L2.push('Купальник і рушник');
-  if (why.has('camp') || r.opts.days > 1) L2.push('Намет або бронь житла', 'Газовий пальник');
+  if (why.has('ski')) L2.push('Лижне спорядження', 'Термобілизна');
+  if (r.opts.days > 1) L2.push(stops.some(p => p.hobbies.includes('camp')) && hIn('camp') ? 'Намет і спальник' : 'Бронь житла');
+  if (why.has('camp') || r.opts.days > 1) L2.push('Газовий пальник');
   if (why.has('stars')) L2.push('Теплий одяг на ніч', 'Ліхтарик з червоним світлом');
-  if (h.has('mountain') || stops.some(p => p.type === 'mountain')) L2.push('Дощовик', 'Трекінгове взуття');
+  if (stops.some(p => p.type === 'mountain')) L2.push('Дощовик', 'Трекінгове взуття');
   if (r.opts.mode === 'moto' || r.opts.mode === 'bike') L2.push('Шолом і захист', 'Ремкомплект');
   if (r.opts.mode === 'jeep' || r.opts.dirt > 60) L2.push('Буксирний трос', 'Лопата');
+  if ([11, 12, 1, 2, 3].includes(MONTH)) L2.push('Термос', 'Шкребок для скла');
   return [...new Set(L2)];
 }
 function gpx(r) {
-  const st = ST[r.opts.from]; const stops = r.stops.map(s => PL[s.id]);
-  const x = s => esc(s);
-  const pts = [st, ...stops, st];
+  const st = routeStart(r); const stops = r.stops.map(s => PL[s.id]);
+  const x = s => esc(s); const pts = [st, ...stops, st];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="Vyhidni" xmlns="http://www.topografix.com/GPX/1/1">
 <metadata><name>${x(r.name + ': ' + st.name)}</name></metadata>
@@ -530,111 +878,189 @@ ${r.geom ? `<trk><name>${x(r.name)}</name><trkseg>${r.geom.filter((_, i) => i % 
 
 /* ---------- безпечна поїздка ---------- */
 function openTrip(r) {
-  const st = ST[r.opts.from]; const stops = r.stops.map(s => PL[s.id]);
-  const backDef = new Date(now.getTime() + (r.drive + r.stay + 1) * 3600e3 / Math.max(1, r.opts.days > 1 ? 1 : 1));
-  const hh = String(Math.min(23, backDef.getHours())).padStart(2, '0') + ':' + String(backDef.getMinutes()).padStart(2, '0');
-  openSheet(`<h2 style="margin-bottom:6px">Безпечна поїздка</h2><p class="m" style="margin-bottom:14px">Скажи рідним, куди їдеш і коли повернешся.</p>
-   <div class="card stack"><label class="f">Кому повідомляєш<input type="text" id="t-contact" value="${esc(S.profile.contact)}" placeholder="Напр.: мама"></label>
-   <label class="f">Повернуся до (сьогодні${r.opts.days > 1 ? ' або в останній день' : ''})<input type="time" id="t-back" value="${hh}"></label></div>
+  const st = routeStart(r); const stops = r.stops.map(s => PL[s.id]);
+  const multi = r.opts.days > 1;
+  const est = new Date(now.getTime() + Math.min(16, (r.drive + r.stay) / r.opts.days + 1) * 3600e3);
+  const hh = est.getDate() !== now.getDate() || est.getHours() < now.getHours() ? '21:00' : String(est.getHours()).padStart(2, '0') + ':' + String(est.getMinutes() < 30 ? 30 : 0).padStart(2, '0').replace('00', '00');
+  openSheet(`<h2 style="margin-bottom:6px">Безпечна поїздка</h2><p class="m" style="margin-bottom:14px">Скажи близьким, куди їдеш і коли повернешся. Якщо щось піде не так, вони знатимуть, де шукати.</p>
+   <div class="card stack"><label class="f">Кому повідомляєш<input type="text" id="t-contact" value="${esc(S.profile.contact)}" placeholder="Напр.: мама" maxlength="40"></label>
+   <label class="f">Повернуся до${multi ? ` (в останній, ${r.opts.days}-й день)` : ' (сьогодні)'}<input type="time" id="t-back" value="${hh}"></label></div>
    <div class="sec"><h2>Повідомлення</h2></div><pre class="code" id="t-msg"></pre>
-   <div class="grid2" style="margin-top:12px"><button class="btn ln" id="t-copy">${I('copy')} Копіювати</button><button class="btn" id="t-start">Почати</button></div>`);
-  const msg = () => { const c = $('#t-contact').value.trim(); return `${c ? c + ', я' : 'Я'} їду ${MODES[r.opts.mode].name.toLowerCase()} з міста ${st.name}: ${stops.map(p => p.name).join(' → ')}. Повернуся до ${$('#t-back').value}${r.opts.days > 1 ? ' в останній день (' + r.opts.days + ' дні)' : ''}. Якщо не вийду на зв'язок до цього часу, подзвони мені.`; };
+   <div class="grid2" style="margin-top:12px"><button class="btn ln press" id="t-copy">${I('copy')} Копіювати</button><button class="btn press" id="t-start">Почати поїздку</button></div>`);
+  const msg = () => { const c = $('#t-contact').value.trim(); const b = $('#t-back').value || '21:00'; return `${c ? c + ', я' : 'Я'} їду ${MODE_IN[r.opts.mode]} від ${st.gen}: ${stops.map(p => p.name).join(' → ')}. Повернуся до ${b}${multi ? ` в останній день поїздки (їду на ${r.opts.days} ${plural(r.opts.days, 'день', 'дні', 'днів')})` : ''}. Якщо до цього часу не вийду на зв’язок, подзвони мені.`; };
   const upd = () => $('#t-msg').textContent = msg(); upd();
   $('#t-contact').oninput = upd; $('#t-back').oninput = upd;
   $('#t-copy').onclick = () => copy(msg());
   $('#t-start').onclick = () => {
-    const [h, m] = $('#t-back').value.split(':').map(Number); const b = new Date(); b.setHours(h, m, 0, 0); if (r.opts.days > 1) b.setDate(b.getDate() + r.opts.days - 1);
-    S.trip = { title: stops.map(p => p.name).join(' → '), back: b.getTime(), msg: msg() }; S.profile.contact = $('#t-contact').value.trim(); save(); closeSheet(); toast('Поїздку почато. Скопіюй повідомлення рідним'); show('home');
+    const [h, m] = ($('#t-back').value || '21:00').split(':').map(Number); const b = new Date(); b.setHours(h || 0, m || 0, 0, 0);
+    if (multi) b.setDate(b.getDate() + r.opts.days - 1); else if (b.getTime() < Date.now()) b.setDate(b.getDate() + 1);
+    S.trip = { title: stops.map(p => p.name).join(' → '), back: b.getTime(), msg: msg() };
+    S.profile.contact = $('#t-contact').value.trim(); S.stats.km += r.km; S.stats.trips += 1; save();
+    closeSheet(); vib(25); copy(msg()); toast('Поїздку почато, повідомлення скопійовано'); show('home');
   };
 }
 
 /* ---------- місце ---------- */
-function openPlace(id) {
-  const p = PL[id]; if (!p) return; const v = S.visited[id];
-  const home = ST[S.profile.home] || ST.lutsk;
-  openSheet(`<div style="height:170px;border-radius:var(--r-xl);background:${TYPE_BG[p.type]};position:relative;overflow:hidden;display:grid;place-items:center;color:#fff">
-    <span style="width:64px;height:64px;display:block;opacity:.9">${I(TYPE_ICON[p.type], 1.2)}</span>
-    <span class="tag" style="position:absolute;left:14px;top:14px;background:rgba(255,255,255,.85)">${esc(REG[p.region])}</span>
-    ${inSeason(p) ? '<span class="tag g" style="position:absolute;right:14px;top:14px">У сезоні</span>' : '<span class="tag" style="position:absolute;right:14px;top:14px;background:rgba(255,255,255,.85)">Не сезон</span>'}</div>
+function openPlace(id, stampAnim) {
+  const p = PL[id]; if (!p) return; const v = S.visited[id]; const fav = S.favs.includes(id);
+  const home = ST[S.profile.home];
+  const mshow = p.months.length === 12 ? 'цілий рік' : p.months.map(m => MONTHS_S[m - 1]).join(', ');
+  openSheet(`${photoBox(p, 230, `<span class="tag wh" style="position:absolute;left:14px;top:14px">${esc(REG[p.region])}</span>
+    <span class="tag ${inSeason(p) ? 'g' : 'wh'}" style="position:absolute;right:14px;top:14px">${inSeason(p) ? 'У сезоні' : 'Зараз не сезон'}</span>
+    <button class="ibtn press ${fav ? 'on' : ''}" id="pl-fav" aria-label="${fav ? 'Прибрати з «Хочу туди»' : 'Додати в «Хочу туди»'}" style="position:absolute;right:14px;bottom:14px">${I('heart')}</button>`)}
    <h2 style="margin:16px 0 8px">${esc(p.name)}</h2>
-   <p class="m sm" style="margin-bottom:12px">${kmW(hav(home, p) * 1.3)} км від міста ${esc(home.name)} · під'їзд: ${({ asphalt: 'асфальт', gravel: 'ґрунт і щебінь', dirt: 'ґрунтовка', foot: 'тільки пішки' })[p.access]}</p>
-   <div class="tags" style="margin-bottom:14px">${p.hobbies.map(h => `<span class="tag g">${HOB[h].name}</span>`).join('')}</div>
-   <div class="card stack"><p>${esc(p.fact)}</p><p class="m sm">${esc(p.tip)}</p><p class="m sm">Сезон: ${p.months.length === 12 ? 'цілий рік' : p.months.map(m => MONTHS_N[m - 1].slice(0, 3).toLowerCase()).join(', ')}</p></div>
+   <p class="m sm" style="margin-bottom:12px">${esc(distLabel(hav(home, p), home))} · під’їзд: ${ACCESS[p.access]}</p>
+   <div class="tags" style="margin-bottom:14px">${p.hobbies.map(h => `<span class="tag hc" style="--hc:${HCOL[h]}">${I(HOB[h].icon)}${HOB[h].name}</span>`).join('')}</div>
+   <div class="card stack"><p>${esc(p.fact)}</p><p class="m sm">${esc(p.tip)}</p><p class="m sm">Найкращий час: ${esc(mshow)}. На місці закладай ${esc(fmtH(p.stay || 2))}.</p></div>
    ${p.legal.length ? `<div class="stack" style="margin-top:12px">${p.legal.map(w => `<div class="warn">${I('alert')}<div><b>${esc(D.legal[w].title)}</b><p>${esc(D.legal[w].text)}</p></div></div>`).join('')}</div>` : ''}
-   <div class="stack" style="margin-top:14px"><button class="btn" id="pl-plan">${I('spark')} Маршрут сюди</button>
-   ${v ? `<div class="card stack"><b>${I('stamp')} Ти тут був ${new Date(v.date).toLocaleDateString('uk-UA')}</b><textarea id="pl-note" placeholder="Нотатка в щоденник">${esc(v.note || '')}</textarea><div class="grid2"><button class="btn sm ln" id="pl-un">Прибрати штамп</button><button class="btn sm sg" id="pl-save">Зберегти</button></div></div>`
-       : `<button class="btn ln" id="pl-visit">${I('stamp')} Я тут був</button>`}</div>`);
-  $('#pl-plan').onclick = () => { closeSheet(); setForm({ hob: p.hobbies.filter(h => h !== 'offroad').slice(0, 3), force: p.id, from: nearestStart(p), wish: '', mode: p.access === 'dirt' ? (F.mode === 'car' ? 'car' : F.mode) : F.mode, dirt: p.access === 'dirt' ? Math.max(F.dirt, 50) : F.dirt }); show('plan'); runPlan(); F.force = null; };
-  if (v) { $('#pl-save').onclick = () => { S.visited[id].note = $('#pl-note').value; save(); toast('Збережено в щоденник'); }; $('#pl-un').onclick = () => { delete S.visited[id]; save(); closeSheet(); refreshCur(); }; }
-  else $('#pl-visit').onclick = () => { S.visited[id] = { date: Date.now(), note: '' }; save(); toast('Новий штамп у паспорті'); openPlace(id); refreshCur(); };
+   <div class="stack" style="margin-top:14px"><button class="btn press" id="pl-plan">${I('spark')} Маршрут сюди</button>
+   <div class="grid2"><a class="btn ln press" href="${gmapsPlace(p)}" target="_blank" rel="noopener">${I('nav')} На мапі</a>${v ? `<button class="btn ln press" id="pl-un">Скасувати штамп</button>` : `<button class="btn ol press" id="pl-visit">${I('stamp')} Я тут був(-ла)</button>`}</div>
+   ${v ? `<div class="card stack ${stampAnim ? 'stamp new' : ''}" style="aspect-ratio:auto;text-align:left;font-size:15px;color:inherit;display:grid"><b>${I('stamp')} Відвідано ${new Date(v.date).toLocaleDateString('uk-UA')}</b><textarea id="pl-note" placeholder="Що запам’ятав? Нотатка в щоденник" maxlength="500">${esc(v.note || '')}</textarea><button class="btn sm sg press" id="pl-save">Зберегти нотатку</button></div>` : ''}</div>`);
+  fillPhotos($('#sheet-pn'));
+  $('#pl-plan').onclick = () => {
+    closeSheet(); vib();
+    const from = nearestStart(p);
+    const dist = hav(ST[from], p);
+    const mode = F.mode === 'bike' && dist > 60 ? 'car' : F.mode;
+    setForm({ hob: p.hobbies.filter(h => h !== 'offroad' && hIn(h)).slice(0, 3), force: p.id, from, wish: '', region: 'any', mode, days: dist > 180 ? 2 : F.days, dirt: p.access === 'dirt' ? Math.max(F.dirt, 50) : F.dirt });
+    show('plan'); runPlan();
+  };
+  $('#pl-fav').onclick = () => { const i = S.favs.indexOf(id); if (i >= 0) S.favs.splice(i, 1); else S.favs.unshift(id); save(); vib(12); const b = $('#pl-fav'); b.classList.toggle('on', i < 0); toast(i < 0 ? 'Додав у «Хочу туди»' : 'Прибрав з «Хочу туди»'); refreshCur(); };
+  if (v) {
+    $('#pl-save').onclick = () => { S.visited[id].note = $('#pl-note').value.slice(0, 500); save(); toast('Збережено в щоденник'); refreshCur(); };
+    $('#pl-un').onclick = () => { const old = S.visited[id]; delete S.visited[id]; save(); openPlace(id); refreshCur(); toast('Штамп прибрано', { label: 'Повернути', fn: () => { S.visited[id] = old; save(); openPlace(id); refreshCur(); } }); };
+  } else $('#pl-visit').onclick = () => { S.visited[id] = { date: Date.now(), note: '' }; save(); vib([20, 40, 20]); toast('Новий штамп у паспорті'); lastStamp = id; openPlace(id, true); refreshCur(); };
 }
+let lastStamp = null;
 function nearestStart(p) {
-  const home = ST[S.profile.home] || ST.lutsk;
+  const home = ST[S.profile.home];
   if (hav(home, p) < 260) return home.id;
   return D.starts.filter(s => s.region === p.region).sort((a, b) => hav(a, p) - hav(b, p))[0]?.id || home.id;
 }
 const refreshCur = () => ({ passport: renderPassport, places: renderPlaces, home: renderHome })[cur]?.();
-function openSheet(html) { $('#sheet-pn').innerHTML = '<div class="grab"></div>' + html; $('#sheet').classList.add('on'); document.body.style.overflow = 'hidden'; }
-function closeSheet() { $('#sheet').classList.remove('on'); document.body.style.overflow = ''; }
+function openSheet(html) {
+  const pn = $('#sheet-pn'); pn.innerHTML = '<div class="grab" aria-hidden="true"></div>' + html; pn.scrollTop = 0; pn.style.transform = '';
+  $('#sheet').classList.add('on'); document.body.style.overflow = 'hidden'; $('#nav').classList.add('hide');
+}
+function closeSheet() { const s = $('#sheet'); if (!s.classList.contains('on')) return; s.classList.remove('on'); $('#sheet-pn').style.transform = ''; document.body.style.overflow = ''; $('#nav').classList.remove('hide'); }
+/* перетягування шторки вниз */
+{
+  const pn = $('#sheet-pn'); let sy = 0, dy = 0, on = false;
+  pn.addEventListener('touchstart', e => { if (pn.scrollTop > 0 && !e.target.closest('.grab')) { on = false; return; } sy = e.touches[0].clientY; dy = 0; on = true; }, { passive: true });
+  pn.addEventListener('touchmove', e => { if (!on) return; dy = e.touches[0].clientY - sy; if (dy > 0) { pn.classList.add('drag'); pn.style.transform = `translate(-50%,${dy}px)`; } }, { passive: true });
+  pn.addEventListener('touchend', () => { if (!on) return; on = false; pn.classList.remove('drag'); if (dy > 110) { vib(); closeSheet(); } else pn.style.transform = ''; });
+}
 
 /* ---------- мапа всіх ---------- */
-let mapF = 'all', allLayer = null;
+let mapF = 'all', allLayer = null, meMarker = null;
 function renderMapAll() {
-  $('#map-f').innerHTML = [['all', 'Усі'], ['season', 'У сезоні'], ...D.hobbies.map(h => [h.id, h.name])].map(([k, n]) => `<button class="chip" data-mf="${k}" aria-pressed="${mapF === k}">${n}</button>`).join('');
-  $$('#map-f [data-mf]').forEach(b => b.onclick = () => { mapF = b.dataset.mf; renderMapAll(); });
+  $('#map-f').innerHTML = [['all', 'Усі'], ['season', 'У сезоні'], ['fav', 'Хочу туди'], ...D.hobbies.map(h => [h.id, h.name])].map(([k, n]) => `<button class="chip" data-mf="${k}" aria-pressed="${mapF === k}">${n}</button>`).join('');
+  $$('#map-f [data-mf]').forEach(b => b.onclick = () => { mapF = b.dataset.mf; vib(); renderMapAll(); });
+  $('#locate').innerHTML = I('locate');
+  $('#locate').onclick = async () => { const g = await getGeo(); if (!g || !maps.all) { toast('Не вдалося визначити, де ти'); return; } if (meMarker) maps.all.removeLayer(meMarker); meMarker = L.marker([g.lat, g.lon], { icon: pinIcon('#2f6fd6', '', 0) }).addTo(maps.all); maps.all.setView([g.lat, g.lon], 9); };
   if (!maps.all) maps.all = makeMap($('#map-all'));
   const m = maps.all; if (!m) return;
   if (allLayer) m.removeLayer(allLayer);
-  const list = D.places.filter(p => mapF === 'all' || (mapF === 'season' ? inSeason(p) : p.hobbies.includes(mapF)));
-  allLayer = L.layerGroup(list.map(p => L.marker([p.lat, p.lon], { icon: pinIcon(TYPE_PIN[p.type], '') }).on('click', () => openPlace(p.id)))).addTo(m);
-  if (list.length) m.fitBounds(L.latLngBounds(list.map(p => [p.lat, p.lon])).pad(0.15));
+  const list = D.places.filter(p => mapF === 'all' || (mapF === 'season' ? inSeason(p) : mapF === 'fav' ? S.favs.includes(p.id) : p.hobbies.includes(mapF)));
+  allLayer = L.layerGroup(list.map((p, i) => L.marker([p.lat, p.lon], { icon: pinIcon(pinColor(p), I(TYPE_ICON[p.type], 2), i * 40), title: p.name }).on('click', () => openPlace(p.id)))).addTo(m);
+  if (list.length) m.fitBounds(L.latLngBounds(list.map(p => [p.lat, p.lon])).pad(0.15), { animate: !RM });
+  else toast('Тут поки порожньо');
 }
 
 /* ---------- місця ---------- */
 let regF = 'all';
 function renderPlaces() {
-  $('#reg-f').innerHTML = [['all', 'Усі'], ['volyn', 'Волинь'], ['zak', 'Закарпаття'], ['season', 'У сезоні']].map(([k, n]) => `<button class="chip" data-rf="${k}" aria-pressed="${regF === k}">${n}</button>`).join('');
-  $$('#reg-f [data-rf]').forEach(b => b.onclick = () => { regF = b.dataset.rf; renderPlaces(); });
-  const q = $('#q').value.trim().toLowerCase();
-  const list = D.places.filter(p => (regF === 'all' || p.region === regF || (regF === 'season' && inSeason(p))) &&
-    (!q || (p.name + ' ' + p.fact + ' ' + p.hobbies.map(h => HOB[h].name).join(' ')).toLowerCase().includes(q)));
-  $('#plist').innerHTML = list.length ? list.map(p => placeItem(p, REG[p.region] + (S.visited[p.id] ? ' · був тут' : ''))).join('') : '<div class="card empty">Нічого не знайшлося</div>';
+  $('#reg-f').innerHTML = [['all', 'Усі'], ['volyn', 'Волинь'], ['zak', 'Закарпаття'], ['season', 'У сезоні'], ['fav', 'Хочу туди']].map(([k, n]) => `<button class="chip" data-rf="${k}" aria-pressed="${regF === k}">${n}</button>`).join('');
+  $$('#reg-f [data-rf]').forEach(b => b.onclick = () => { regF = b.dataset.rf; vib(); renderPlaces(); });
+  const q = $('#q').value.trim().toLowerCase().replace(/[’']/g, '');
+  const home = ST[S.profile.home];
+  const list = D.places.filter(p => (regF === 'all' || p.region === regF || (regF === 'season' && inSeason(p)) || (regF === 'fav' && S.favs.includes(p.id))) &&
+    (!q || (p.name + ' ' + p.fact + ' ' + REG[p.region] + ' ' + p.hobbies.map(h => HOB[h].name).join(' ')).toLowerCase().replace(/[’']/g, '').includes(q)))
+    .sort((a, b) => hav(home, a) - hav(home, b));
+  $('#plist').innerHTML = list.length ? list.map(p => placeItem(p, `${REG[p.region]} · ${distLabel(hav(home, p), home)}`)).join('') : `<div class="card empty">Нічого не знайшлося${q ? ` за запитом «${esc(q)}»` : ''}.</div>`;
+  reveal($('#plist'));
 }
 
 /* ---------- паспорт ---------- */
 function renderPassport() {
   const ids = Object.keys(S.visited).filter(id => PL[id]); const n = ids.length, t = D.places.length;
   const lvl = n >= 20 ? 'Легенда доріг' : n >= 10 ? 'Досвідчений мандрівник' : n >= 4 ? 'Мандрівник' : 'Новачок';
-  $('#pass-sum').innerHTML = `<div class="row sp" style="margin-bottom:18px"><span class="tag" style="background:rgba(255,255,255,.15);color:#fff">${esc(lvl)}</span><span class="sm" style="opacity:.7">${S.saved.length} збережених маршрутів</span></div>
-    <span class="big" style="color:#fff">${n}<small style="color:var(--sage)">/ ${t} місць</small></span>
-    <div class="bar" style="margin-top:16px;background:rgba(255,255,255,.18)"><span style="width:${n / t * 100}%;background:var(--sage)"></span></div>`;
-  $('#stamps').innerHTML = D.places.map(p => `<button class="stamp ${S.visited[p.id] ? 'got' : ''}" data-place="${p.id}"><span><span class="ic">${I(TYPE_ICON[p.type])}</span>${esc(p.name)}</span></button>`).join('');
+  const nextAt = n < 4 ? 4 : n < 10 ? 10 : n < 20 ? 20 : t;
+  $('#pass-sum').innerHTML = `<div class="row sp" style="gap:16px"><div style="display:grid;gap:10px"><span class="tag" style="background:rgba(255,255,255,.15);color:#fff;justify-self:start">${esc(lvl)}</span>
+    <span class="big" style="color:#fff"><span id="ps-n">0</span><small style="color:var(--sage)">з ${t} місць</small></span>
+    <span class="sm" style="opacity:.75">${n < t ? `До наступного рівня ${nextAt - n} ${plural(nextAt - n, 'місце', 'місця', 'місць')}` : 'Усі місця відвідано'}</span></div>
+    <div class="ring" style="--v:${Math.round(n / t * 100)}"><div><b style="font-size:22px">${Math.round(n / t * 100)}%</b></div></div></div>
+    <div class="grid2" style="margin-top:18px"><div><b style="font-size:22px">${kmW(S.stats.km)}</b><p class="sm" style="opacity:.7">км у поїздках</p></div><div><b style="font-size:22px">${S.stats.trips}</b><p class="sm" style="opacity:.7">${plural(S.stats.trips, 'поїздка', 'поїздки', 'поїздок')}</p></div></div>`;
+  countUp($('#ps-n'), n, x => Math.round(x));
+  const favs = S.favs.filter(id => PL[id]);
+  $('#favs').innerHTML = favs.length ? favs.map(id => placeItem(PL[id], REG[PL[id].region])).join('') : `<div class="card empty">Натискай серце на місці, щоб зберегти його сюди.</div>`;
+  $('#stamp-n').textContent = `${n}/${t}`;
+  $('#stamps').innerHTML = D.places.map(p => `<button class="stamp press ${S.visited[p.id] ? 'got' : ''} ${lastStamp === p.id ? 'new' : ''}" data-place="${p.id}"><span><span class="ic">${I(TYPE_ICON[p.type])}</span>${esc(p.name)}</span></button>`).join('');
+  lastStamp = null;
   const diary = ids.map(id => ({ p: PL[id], v: S.visited[id] })).sort((a, b) => b.v.date - a.v.date);
-  $('#diary').innerHTML = diary.length ? diary.map(({ p, v }) => `<button class="item" data-place="${p.id}">${thumb(p)}<span class="tx"><b>${esc(p.name)}</b><span class="m sm">${new Date(v.date).toLocaleDateString('uk-UA')}${v.note ? ' · ' + esc(v.note.slice(0, 70)) : ''}</span></span></button>`).join('')
-    : '<div class="card empty">Відкрий місце й натисни «Я тут був», щоб отримати перший штамп.</div>';
+  $('#diary').innerHTML = diary.length ? diary.map(({ p, v }) => `<button class="item press" data-place="${p.id}">${thumb(p)}<span class="tx"><b>${esc(p.name)}</b><span class="m sm">${new Date(v.date).toLocaleDateString('uk-UA')}${v.note ? ' · ' + esc(v.note.slice(0, 80)) : ''}</span></span></button>`).join('')
+    : '<div class="card empty">Відкрий місце й натисни «Я тут був(-ла)», щоб отримати перший штамп.</div>';
+  reveal($('#stamps'));
 }
 
 /* ---------- профіль ---------- */
 function renderProfile() {
   $('#p-name').value = S.profile.name; $('#p-home').value = S.profile.home; $('#p-contact').value = S.profile.contact;
-  $('#about').innerHTML = `<p><b>Працює зараз:</b> розбір побажання текстом, три варіанти маршруту, кілометраж, покриття, правові попередження, сезони, мапа, паспорт, безпечна поїздка, GPX.</p>
-   <p class="m sm">«ШІ» поки локальний: правила на пристрої замість мовної моделі. Демо-база: ${D.places.length} місць Волині й Закарпаття, координати орієнтовні. Дані зберігаються лише в цьому браузері.</p>
-   <button class="btn sm ln" id="p-reset">${I('trash')} Стерти мої дані</button>`;
-  $('#p-reset').onclick = () => { S = { profile: { name: '', home: 'lutsk', contact: '' }, saved: [], visited: {}, trip: null, last: null }; save(); renderProfile(); toast('Дані стерто'); };
+  $$('#p-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.pm === S.profile.mode)); knob($('#p-mode'));
+  $('#about').innerHTML = `<p><b>Уже працює:</b> розбір побажання текстом, три варіанти маршруту, відстань дорогами, погода на вихідні, сезони, правові попередження, мапа, паспорт, безпечна поїздка й GPX.</p>
+   <p class="m sm">Планувальник поки працює на правилах прямо в телефоні, без мовної моделі. Демо-база: ${D.places.length} місць Волині й Закарпаття, координати орієнтовні. Твої дані зберігаються лише в цьому браузері.</p>
+   <button class="btn sm ln press" id="p-reset">${I('trash')} Стерти мої дані</button>`;
+  $('#p-reset').onclick = () => {
+    const bak = JSON.stringify(S); S = fresh(); S.onboarded = true; save(); F.from = 'lutsk'; renderProfile();
+    toast('Дані стерто', { label: 'Повернути', fn: () => { S = JSON.parse(bak); save(); renderProfile(); } });
+  };
 }
-['p-name', 'p-home', 'p-contact'].forEach(id => document.getElementById(id).addEventListener('input', () => {
-  S.profile = { name: $('#p-name').value, home: $('#p-home').value, contact: $('#p-contact').value }; F.from = S.profile.home; save();
-}));
-$('#p-home') && $('#p-home').addEventListener('change', () => { S.profile.home = $('#p-home').value; F.from = S.profile.home; $('#from').value = F.from; save(); });
-$('#q').addEventListener('input', renderPlaces);
+$('#p-name').addEventListener('input', () => { S.profile.name = $('#p-name').value.slice(0, 30); save(); });
+$('#p-contact').addEventListener('input', () => { S.profile.contact = $('#p-contact').value.slice(0, 40); save(); });
+$('#p-home').addEventListener('change', () => { S.profile.home = $('#p-home').value; F.from = S.profile.home; save(); toast('Місто збережено'); });
+$('#q').addEventListener('input', () => { clearTimeout(window._qt); window._qt = setTimeout(renderPlaces, 120); });
+
+/* ---------- знайомство ---------- */
+function onboarding() {
+  openSheet(`<div class="ob" id="ob">
+   <section><div class="obart">${HILLS()}<div style="position:relative;text-align:center;padding:0 20px"><h2 style="color:#fff">Вихідні без пошуків</h2></div></div>
+     <h3>Опиши, чого хочеш, а маршрут складеться сам</h3><p class="m">Гриби, озера, полонини, замки чи зорі. Застосунок підбере місця, порахує кілометри й час, перевірить сезон, погоду й заборони.</p>
+     <button class="btn press" data-obn="1">Далі</button></section>
+   <section><h2 style="margin-top:6px">Давай знайомитися</h2>
+     <label class="f">Як до тебе звертатися<input type="text" id="ob-name" maxlength="30" placeholder="Ім’я"></label>
+     <label class="f">Звідки зазвичай виїжджаєш<select id="ob-home">${D.starts.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}</select></label>
+     <button class="btn press" data-obn="2">Далі</button></section>
+   <section><h2 style="margin-top:6px">На чому їздиш?</h2>
+     <div class="seg" id="ob-mode"><span class="knob"></span>${Object.entries(MODES).map(([k, m]) => `<button type="button" data-om="${k}" aria-pressed="${k === 'bike'}">${I(m.icon)}<span>${m.name}</span></button>`).join('')}</div>
+     <p class="m sm">Потім можна змінити для кожної поїздки.</p>
+     <button class="btn glow press" id="ob-go">Почати</button></section></div>
+   <div class="dots" id="obdots"><i class="on"></i><i></i><i></i></div>`);
+  const ob = $('#ob'); let mode = 'bike';
+  ob.addEventListener('scroll', () => { const i = Math.round(ob.scrollLeft / ob.clientWidth); $$('#obdots i').forEach((d, j) => d.classList.toggle('on', i === j)); }, { passive: true });
+  $$('[data-obn]').forEach(b => b.onclick = () => { vib(); ob.scrollTo({ left: ob.clientWidth * +b.dataset.obn, behavior: RM ? 'auto' : 'smooth' }); });
+  $('#ob-home').value = S.profile.home;
+  $$('#ob-mode button').forEach(b => b.onclick = () => { mode = b.dataset.om; $$('#ob-mode button').forEach(x => x.setAttribute('aria-pressed', x === b)); knob($('#ob-mode')); vib(); });
+  setTimeout(() => knob($('#ob-mode')), 50);
+  $('#ob-go').onclick = () => {
+    S.profile.name = $('#ob-name').value.trim().slice(0, 30); S.profile.home = $('#ob-home').value; S.profile.mode = mode; S.onboarded = true; save();
+    F.from = S.profile.home; F.mode = mode; closeSheet(); vib(20); syncForm(); renderHome();
+  };
+}
+$('#sheet .bd').addEventListener('click', () => { if (!S.onboarded && $('#ob')) { S.onboarded = true; save(); } });
 
 /* ---------- старт ---------- */
 $('#logo').innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#E7EAD4" stroke-width="2" stroke-linecap="round"><path d="M6 19c0-6 4-8 6-8s4-2 4-7"/><circle cx="6" cy="19" r="1.6" fill="#E7EAD4"/><circle cx="16" cy="4" r="1.6" fill="#BCC388" stroke="#BCC388"/></svg>`;
 $('#b-prof').innerHTML = I('user');
+if (S.night) document.documentElement.classList.add('night');
+$('#b-night').onclick = () => { S.night = !S.night; document.documentElement.classList.toggle('night', S.night); $('#b-night').classList.toggle('on', S.night); save(); vib(); toast(S.night ? 'Нічний режим: червоне світло не сліпить очі' : 'Денний режим'); };
 $('#b-back').innerHTML = I('back'); $('#b-back2').innerHTML = I('back');
-$('#nav').innerHTML = NAV.map(([v, n, ic]) => `<button data-v="${v}" aria-label="${n}">${I(ic)}<span>${n}</span></button>`).join('');
-$$('#nav button').forEach(b => b.onclick = () => show(b.dataset.v));
+$('#nav').innerHTML = '<span class="ind"></span>' + NAV.map(([v, n, ic]) => `<button data-v="${v}" aria-label="${n}" title="${n}">${I(ic)}<span class="lbl">${n}</span></button>`).join('');
+$$('#nav button').forEach(b => b.onclick = () => { vib(); show(b.dataset.v); });
 initForm();
+$$('#p-mode button').forEach(b => b.onclick = () => { S.profile.mode = b.dataset.pm; F.mode = b.dataset.pm; save(); $$('#p-mode button').forEach(x => x.setAttribute('aria-pressed', x === b)); knob($('#p-mode')); vib(); syncForm(); });
+window.__T = { plan, parseWish, timeOf, startOf, get F() { return F; } };
 if (S.last) ROUTE = S.last;
 show(location.hash.slice(1) || 'home', false);
+if (!S.onboarded) setTimeout(onboarding, RM ? 0 : 450);
+if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) { addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); }
 }
