@@ -24,37 +24,57 @@
 
   <!-- Головна -->
   <section class="view" id="v-home" aria-label="Головна">
-    <header class="top">
-      <div class="brand"><span class="logo" id="logo"></span><span>Вихідні</span></div>
-      <div class="row"><button class="ibtn press" id="b-night" aria-label="Нічний режим для зір"></button><button class="ibtn press" data-go="profile" aria-label="Профіль" id="b-prof"></button></div>
+    <header class="top hhdr">
+      <div><p class="hdate" id="h-date"></p><h1 class="hgreet" id="h-greet"></h1></div>
+      <div class="row"><button class="ibtn press" id="b-night" aria-label="Темна тема"></button><button class="ibtn press dkb" data-go="profile" aria-label="Профіль" id="b-prof"></button></div>
     </header>
-    <div class="card dk hero" id="hero"></div>
+    <div class="hmapw" id="hmap-w">
+      <div class="map" id="map-home" aria-label="Мапа біля дому"></div>
+      <button class="hsearch press" data-go="plan"><span class="i0" id="hs-i"></span><span class="hs-t" id="hs-t">Куди їдемо в суботу?</span><span class="hs-ai" id="hs-ai"></span></button>
+      <div class="hroute" id="hroute"></div>
+    </div>
     <div id="trip-active"></div>
+    <div class="dash" id="dash"></div>
+    <div id="wxw"></div>
+    <button class="ideas-t press" id="ideas-t" data-go="ideas"></button>
+    <div class="sec"><h2>Чим займемось</h2><span class="m sm">хобі й сезони</span></div>
+    <div class="bento" id="hobrow"></div>
     <div class="sec"><h2>Зараз у сезоні</h2><span class="m sm" id="season-month"></span></div>
     <div class="chips scroll" id="season"></div>
-    <div class="sec"><h2>Мої хобі</h2><span class="m sm">журнал, сезон, місця</span></div>
-    <div class="chips scroll" id="hobrow"></div>
-    <div class="sec"><h2>Швидкий старт</h2></div>
-    <div class="grid2" id="quick"></div>
     <div class="sec"><h2>Збережені маршрути</h2></div>
     <div class="stack" id="saved"></div>
     <div class="sec"><h2>Варто побачити</h2><button class="link" data-go="places">Усі місця</button></div>
     <div class="vcar" id="picks"></div>
   </section>
 
+  <!-- ІДЕЇ: сторіз зі свайпами -->
+  <section class="view" id="v-ideas" aria-label="Ідеї">
+    <header class="top"><button class="ibtn" data-back aria-label="Назад" id="b-back3"></button><h3>Ідеї на вихідні</h3><span class="m sm" id="id-hint">← пропустити · зберегти →</span></header>
+    <div class="istage" id="istage"></div>
+  </section>
+
   <!-- Планувальник -->
   <section class="view" id="v-plan" aria-label="Планувальник">
     <header class="top">
-      <h1>Куди <span class="m">на вихідні?</span></h1>
+      <div><p class="hdate" id="pl-sub"></p><h1 class="hgreet">Що хочеш<br><span class="m">на вихідних?</span></h1></div>
     </header>
     <form id="plan-form" class="stack" autocomplete="off">
-      <div class="card stack">
-        <label class="f">Опиши, чого хочеш
-          <textarea id="wish" placeholder="Напр.: хочу на два дні з наметом, позбирати білі й покупатися, можна по ґрунтовках на мотоциклі"></textarea>
-        </label>
-        <div class="chips" id="wish-ex"></div>
+      <div class="aibox">
+        <svg class="aitopo" viewBox="0 0 360 220" aria-hidden="true"><g fill="none" stroke="rgba(188,195,136,.16)"><ellipse cx="260" cy="90" rx="40" ry="26"/><ellipse cx="260" cy="90" rx="70" ry="48"/><ellipse cx="260" cy="90" rx="100" ry="70"/><ellipse cx="260" cy="90" rx="130" ry="92"/></g></svg>
+        <label class="sr" for="wish">Опиши, чого хочеш</label>
+        <textarea id="wish" placeholder="Напр.: велосипедом лісовими дорогами до води, кілометрів 40, і повернутися до темряви"></textarea>
+        <div class="chips ai-sum" id="ai-sum"></div>
+        <div class="row sp" style="position:relative">
+          <button type="button" class="ai-mic press" id="ai-mic" aria-label="Сказати голосом"></button>
+          <button class="ai-go press" type="submit" id="go-plan"></button>
+        </div>
       </div>
-      <div class="card stack">
+      <div class="chips" id="wish-ex"></div>
+      <div class="sec" style="margin-top:4px"><h2>Або почни з готового</h2></div>
+      <div class="grid2 presets" id="presets"></div>
+      <details class="card more" id="pl-more">
+        <summary>Точніше налаштувати <span class="m sm" id="pl-more-s"></span></summary>
+        <div class="stack" style="margin-top:14px">
         <div class="grid2">
           <label class="f">Звідки
             <select id="from"></select>
@@ -74,13 +94,11 @@
           <input type="range" id="dirt" min="0" max="100" step="10" value="30">
           <div class="rangel"><span>Асфальт</span><span>Ґрунтовки</span><span>Бездоріжжя</span></div>
         </div>
-      </div>
-      <div class="card stack">
         <span class="m sm" style="font-weight:500">Хобі й настрій</span>
         <div class="chips" id="hob"></div>
-      </div>
-      <button class="btn glow" type="submit" id="go-plan"></button>
-      <p class="m sm" style="text-align:center">Планувальник обирає місця лише з перевіреної бази й враховує заборони. Демо-база: Волинь і Закарпаття.</p>
+        </div>
+      </details>
+      <p class="m sm" style="text-align:center">Місця беруться з OpenStreetMap і перевіреної добірки, з урахуванням сезону й заборон.</p>
     </form>
     <div id="plan-out" class="stack" style="margin-top:18px"></div>
   </section>
@@ -117,6 +135,7 @@
   <section class="view" id="v-passport" aria-label="Паспорт">
     <header class="top"><h1>Паспорт <span class="m">мандрівника</span></h1></header>
     <div class="card ol topo" id="pass-sum"></div>
+    <div class="pdash" id="pass-dash"></div>
     <div class="sec"><h2>Хочу туди</h2></div>
     <div class="stack" id="favs"></div>
     <div class="sec"><h2>Штампи</h2><span class="m sm" id="stamp-n"></span></div>
