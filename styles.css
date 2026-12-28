@@ -568,3 +568,6 @@ html.dark .go2{background:var(--sage);color:#141414}
 html.dark .ideas-t .go2{background:#fff}
 html.dark .ibtn.dkb{background:var(--sage);color:#141414}
 html.dark .hdate{color:var(--mute)}
+.hroute .btn{width:auto;padding:0 18px}
+.hroute .btn.ghost{flex:none}
+.hmapw{height:540px}

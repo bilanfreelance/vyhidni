@@ -630,7 +630,7 @@ function renderDash() {
     <button class="dc dring press" data-go="places"><svg width="54" height="54" viewBox="0 0 54 54" role="img" aria-label="${seasonal} з ${tot} місць у сезоні"><circle cx="27" cy="27" r="22" fill="none" stroke="var(--bar0)" stroke-width="7"/><circle class="ringv" cx="27" cy="27" r="22" fill="none" stroke="url(#rg)" stroke-width="7" stroke-linecap="round" transform="rotate(-90 27 27)" stroke-dasharray="${(seasonal / tot * 138.2).toFixed(1)} 138.2"/><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#43C46B"/><stop offset="1" stop-color="#1F5FD6"/></linearGradient></defs></svg>
       <span><b class="dn">${seasonal}/${tot}</b><span class="sm m">місць у сезоні</span></span></button>
     <button class="dc dpass press" data-go="passport"><span class="sm m">Паспорт місць</span><span class="row">${dots}</span><span class="sm"><b>${vis.length}</b> ${plural(vis.length, 'штамп', 'штампи', 'штампів')}</span></button>`;
-  countUp($('#d-km'), ts.km, x => x < 10 ? x.toFixed(1) : Math.round(x));
+  countUp($('#d-km'), ts.km, x => ts.km === 0 ? '0' : x < 10 ? x.toFixed(1) : Math.round(x));
   loadHomeWx().then(() => { paintDashWx(); renderWx(); });
 }
 const wxKey = () => { const h = homeRef(); return h.lat.toFixed(2) + '|' + h.lon.toFixed(2); };
