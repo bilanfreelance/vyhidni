@@ -48,7 +48,7 @@ const P = {
   x:'<path d="M6 6l12 12M18 6L6 18"/>',
   trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'
 };
-const I = (n, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||1.7}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||P.pin}</svg>`;
+const I = (n, w) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||1.7}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||P.pin}</svg>`;
 const TYPE_ICON = { lake:'wave', river:'fish', water:'drop', forest:'mushroom', castle:'castle', church:'church', museum:'museum', mountain:'mountain', meadow:'spark', spa:'drop', sight:'pin' };
 const TYPE_BG = {
   lake:'linear-gradient(150deg,#BCC388,#5d6d2c)', river:'linear-gradient(150deg,#a9b577,#43511C)', water:'linear-gradient(150deg,#cdd3a6,#6c7b39)',
@@ -426,7 +426,7 @@ function variantCard(v, i) {
    <div class="bar">${barSpans(v.surf, tot)}</div>
   </button>`;
 }
-const barSpans = (sf, tot) => `<span style="width:${sf.asphalt / tot * 100}%;background:#fff;${''}"></span><span style="width:${sf.gravel / tot * 100}%;background:var(--sage)"></span><span style="width:${sf.dirt / tot * 100}%;background:var(--olive)"></span>`;
+const barSpans = (sf, tot) => `<span style="width:${sf.asphalt / tot * 100}%;background:var(--asph)"></span><span style="width:${sf.gravel / tot * 100}%;background:var(--sage)"></span><span style="width:${sf.dirt / tot * 100}%;background:var(--olive)"></span>`;
 function toSaved(v) {
   return { id: v.id, style: v.style, name: v.name, title: '', opts: v.opts, km: v.km, drive: v.drive, stay: v.stay, surf: v.surf, legs: v.legs, real: false, geom: null,
     stops: v.stops.map(s => ({ id: s.p.id, why: s.why })), warns: v.warns, note: narrative(v), created: Date.now() };
