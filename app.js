@@ -334,7 +334,7 @@ function narrative(v) {
 }
 
 /* ---------- фото з Wikimedia Commons (лише вільні ліцензії, з підписом) ---------- */
-const PKEY = 'vyhidni.photos.v2';
+const PKEY = 'vyhidni.photos.v3';
 let PH = {}; try { PH = JSON.parse(localStorage.getItem(PKEY) || '{}'); } catch (e) {}
 const phInflight = {};
 const strip = h => { const d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').replace(/\s+/g, ' ').trim(); };
@@ -346,7 +346,7 @@ function getPhoto(p) {
     let net = false;
     const tmo = ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
     const getJ = async url => { const r = await fetch(url, { signal: tmo(7000) }); if (!r.ok) throw 'http'; return r.json(); };
-    const fileOf = async (lang, title) => { try { const sj = await getJ(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`); const o = sj.originalimage && sj.originalimage.source; return o ? decodeURIComponent(o.split('/').pop()) : null; } catch (e) { if (e !== 'http') net = true; return null; } };
+    const fileOf = async (lang, title) => { try { const sj = await getJ(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`); const o = sj.originalimage && sj.originalimage.source; if (!o && sj.wikibase_item && !p.wd) p.wd = sj.wikibase_item; return o ? decodeURIComponent(o.split('?')[0].split('#')[0].split('/').pop()) : null; } catch (e) { if (e !== 'http') net = true; return null; } };
     const info = async (file, near) => {
       try {
         const cj = await getJ(`https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent('File:' + file)}&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*`);
@@ -532,6 +532,7 @@ function show(v, push = true) {
   window.scrollTo(0, 0);
   ({ home: renderHome, map: renderMapAll, places: renderPlaces, passport: renderPassport, profile: renderProfile, route: renderRoute, plan: renderPlanView, ideas: renderIdeas })[v]?.();
   setTimeout(() => Object.values(maps).forEach(m => { try { m && m.invalidateSize(); } catch (e) {} }), 80);
+  setTimeout(() => fillThumbs(), 30);
 }
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== cur) show(h, false); });
 document.addEventListener('click', e => {
@@ -863,8 +864,8 @@ function aiSum() {
   const wk = nextWeekend(); const st = startOf(F.from);
   el.innerHTML = [`${DOW[wk.sat.getDay()]}, ${wk.sat.getDate()} ${MONTHS[wk.sat.getMonth()]}`, F.from === 'home' ? 'Від дому' : F.from === 'geo' ? 'Від мене' : 'Від ' + st.gen, MODES[F.mode].name, `${F.days} ${plural(F.days, 'день', 'дні', 'днів')}`].concat([...F.hob].slice(0, 3).map(h => HOB[h].name))
     .map((t, i) => `<button type="button" class="aichip" data-open-more="${i}">${esc(t)}</button>`).join('');
-  $$('#ai-sum [data-open-more]').forEach(b => b.onclick = () => { const d = $('#pl-more'); d.open = true; vib(); setTimeout(() => { knob($('#mode')); knob($('#region')); d.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); }, 30); });
-  const ms = $('#pl-more-s'); if (ms) ms.textContent = `${MODES[F.mode].name.toLowerCase()} · ${F.days} ${plural(F.days, 'день', 'дні', 'днів')}`;
+  $$('#ai-sum [data-open-more]').forEach(b => b.onclick = () => { const d = $('#pl-adv'); d.open = true; vib(); setTimeout(() => { knob($('#mode')); knob($('#region')); d.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); }, 30); });
+  const ms = $('#pl-adv-s'); if (ms) ms.textContent = `${MODES[F.mode].name.toLowerCase()} · ${F.days} ${plural(F.days, 'день', 'дні', 'днів')}`;
 }
 let recog = null;
 function renderPlanView() {
@@ -887,7 +888,7 @@ function renderPlanView() {
       recog.start();
     } catch (e) { recog = null; mic.classList.remove('on'); toast('Голосовий ввід тут недоступний'); }
   };
-  const d = $('#pl-more'); if (d && !d._k) { d._k = 1; d.addEventListener('toggle', () => { knob($('#mode')); knob($('#region')); }); }
+  const d = $('#pl-adv'); if (d && !d._k) { d._k = 1; d.addEventListener('toggle', () => { knob($('#mode')); knob($('#region')); }); }
   aiSum();
 }
 function fillFrom() { const v = $('#from').value; $('#from').innerHTML = (S.homePt ? '<option value="home">Мій дім</option>' : '') + `<option value="geo">Де я зараз</option>` + D.starts.map(s => `<option value="${s.id}">${s.name}</option>`).join(''); if (v && [...$('#from').options].some(o => o.value === v)) $('#from').value = v; }
@@ -1411,7 +1412,7 @@ function renderPlaces() {
   const shown = list.slice(0, plLimit);
   $('#plist').innerHTML = list.length ? shown.map(p => placeItem(p, `${regLabel(p)} · ${distLabel(hav(home, p), home)}`)).join('') + (list.length > plLimit ? `<button class="btn ln press" id="pl-more">Показати ще ${Math.min(40, list.length - plLimit)} з ${kmW(list.length - plLimit)}</button>` : '') : `<div class="card empty">Нічого не знайшлося${q ? ` за запитом «${esc(q)}»` : ''}.</div>`;
   if ($('#pl-more')) $('#pl-more').onclick = () => { plLimit += 40; renderPlaces(); };
-  reveal($('#plist'));
+  reveal($('#plist')); fillThumbs($('#plist'));
 }
 
 /* ---------- паспорт ---------- */
