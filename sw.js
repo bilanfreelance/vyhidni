@@ -1,8 +1,8 @@
-const C = 'vyhidni-v18';
+const C = 'vyhidni-v19';
 const T = 'vyhidni-tiles';
 const TMAX = 4000;
 let puts = 0;
-const SHELL = ['./', './index.html', './styles.css?v=18', './data.js?v=18', './osm.js?v=18', './app.js?v=18', './routes.js?v=18', './extra.js?v=18', './ask.js?v=18', './logo.svg', './manifest.webmanifest', './icon-192.png'];
+const SHELL = ['./', './index.html', './styles.css?v=19', './data.js?v=19', './osm.js?v=19', './app.js?v=19', './routes.js?v=19', './extra.js?v=19', './ask.js?v=19', './logo.svg', './manifest.webmanifest', './icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== T).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

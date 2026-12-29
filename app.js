@@ -1001,7 +1001,7 @@ function recompute(r) {
   r.warns = [...w];
 }
 /* петля на місці (наприклад, лісом): додається до кілометрів і часу готового маршруту */
-function applyLoop(r) { if (!r.loop) return; const md = MODES[r.opts.mode]; r.km += r.loop; r.drive += r.loop * 0.7 / md.v.dirt + r.loop * 0.3 / md.v.gravel; r.surf.dirt += r.loop * 0.7; r.surf.gravel += r.loop * 0.3; }
+function applyLoop(r) { if (r.loop) { const md = MODES[r.opts.mode]; r.km += r.loop; r.drive += r.loop * 0.7 / md.v.dirt + r.loop * 0.3 / md.v.gravel; r.surf.dirt += r.loop * 0.7; r.surf.gravel += r.loop * 0.3; } if (r.ready) r.stay = Math.min(r.stay, Math.max(r.stops.length * 0.75, r.opts.days * 9.5 - r.drive)); }
 const routeStart = r => r.opts.pt ? { ...r.opts.pt } : r.opts.geo ? { ...r.opts.geo, name: 'Твоє місце', gen: 'твого місця' } : ST[r.opts.from];
 
 /* ---------- маршрут ---------- */
@@ -1100,7 +1100,7 @@ async function loadWeather(r, stops) {
     const dd = j.daily; const hm = s => (s || '').slice(11, 16);
     box.innerHTML = `<p class="sm m" style="margin-bottom:10px">Біля «${esc(p.name)}»</p><div class="wx">${dd.time.map((t, i) => { const [ic, lbl] = WX_CODE(dd.weather_code[i]); const d = new Date(t + 'T12:00'); return `<div>${I(ic)}<span>${DOW[d.getDay()]}, ${d.getDate()}</span><b>${Math.round(dd.temperature_2m_max[i])}°</b><span class="m">${Math.round(dd.temperature_2m_min[i])}° · ${esc(lbl)}</span><span class="m">${I('drop', 1.6).replace('class="i"', 'class="i" style="width:12px;height:12px;color:inherit"')} ${dd.precipitation_probability_max[i] ?? 0}%</span><span class="m">${hm(dd.sunrise[i])}–${hm(dd.sunset[i])}</span></div>`; }).join('')}</div>`;
     reveal(box.querySelector('.wx'));
-  } catch (e) { if (box.isConnected) box.innerHTML = `<p class="sm m">Прогноз зараз недоступний. Він підтягується з інтернету, коли вихідні ближчі ніж за два тижні.</p>`; }
+  } catch (e) { if (box.isConnected) box.innerHTML = `<p class="sm m">${navigator.onLine === false ? 'Немає інтернету: прогноз з’явиться, щойно телефон буде онлайн.' : 'Сервіс погоди зараз не відповідає. Відкрий маршрут ще раз трохи згодом.'}</p>`; }
 }
 function drawRoute(m, r, st, stops) {
   const pts = [[st.lat, st.lon], ...stops.map(p => [p.lat, p.lon]), [st.lat, st.lon]];

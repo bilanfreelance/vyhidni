@@ -5,10 +5,12 @@
 P.vol = '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>'; P.volx = '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/>';
 if (!S.spots) S.spots = []; if (!S.packed) S.packed = {}; if (!S.readyDone) S.readyDone = []; if (S.voiceOn === undefined) S.voiceOn = true;
 if (!Array.isArray(S.spots)) S.spots = []; if (!Array.isArray(S.readyDone)) S.readyDone = [];
+S.spots = S.spots.filter(x => x && isFinite(x.lat) && isFinite(x.lon) && x.lat !== null && x.lon !== null).map(x => Object.assign(x, { lat: +x.lat, lon: +x.lon, id: String(x.id || 's' + Math.random().toString(36).slice(2, 8)), name: String(x.name || 'Місце'), kinds: Array.isArray(x.kinds) ? x.kinds : [], finds: Array.isArray(x.finds) ? x.finds : [] }));
+if (!S.packed || typeof S.packed !== 'object' || Array.isArray(S.packed)) S.packed = {};
 
 const tK = d => d.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' });
-const kmT = k => k < 1 ? `${Math.max(10, Math.round(k * 1000 / 10) * 10)} м` : `${k < 10 ? k.toFixed(1).replace('.', ',') : Math.round(k)} км`;
-const kmSay = k => k < 1 ? `${Math.max(10, Math.round(k * 1000 / 50) * 50)} метрів` : k < 10 ? `${k.toFixed(1).replace('.', ',')} кілометра` : `${Math.round(k)} ${plural(Math.round(k), 'кілометр', 'кілометри', 'кілометрів')}`;
+const kmT = k => k < 1 ? `${Math.max(10, Math.round(k * 1000 / 10) * 10)} м` : `${k < 10 ? k.toFixed(1).replace(/\.0$/, '').replace('.', ',') : Math.round(k)} км`;
+const kmSay = k => { if (k < 1) return `${Math.max(10, Math.round(k * 1000 / 50) * 50)} метрів`; const r = k < 10 ? Math.round(k * 10) / 10 : Math.round(k); return Number.isInteger(r) ? `${r} ${plural(r, 'кілометр', 'кілометри', 'кілометрів')}` : `${String(r).replace('.', ',')} кілометра`; };
 window.kmT = kmT; window.tK = tK;
 
 /* ---------- сонце: схід і захід (алгоритм NOAA/SunCalc) ---------- */
@@ -176,7 +178,7 @@ async function loadRain(r, stops) {
     box.innerHTML = `<p class="sm" style="margin-bottom:12px">${sum}</p>${rows}<div class="rrow rh"><span class="rn"></span><span class="rcells">${H.map(h => `<b>${h % 2 === 0 ? h : ''}</b>`).join('')}</span></div><p class="sm m" style="margin-top:10px">Імовірність опадів щогодини, ${DOW[day.getDay()]} ${day.getDate()} ${MONTHS[day.getMonth()]}. Open-Meteo.</p>`;
     reveal(box); paintPack(r, stops);
     const rc = $('#r-calc'); if (rc && CALC_O && !CALC_O.touched && tmax > -50) { CALC_O.temp = Math.round(tmax); rc.outerHTML = calcHtml(CALC_O, 'r-calc'); wireCalc($('#r-calc'), CALC_O); }
-  } catch (e) { if (box.isConnected) box.innerHTML = `<p class="sm m">Погодинний прогноз з’явиться, коли буде інтернет і до поїздки лишиться менше двох тижнів.</p>`; }
+  } catch (e) { if (box.isConnected) box.innerHTML = `<p class="sm m">${navigator.onLine === false ? 'Немає інтернету: прогноз з’явиться, щойно телефон буде онлайн.' : 'Сервіс погоди зараз не відповідає. Відкрий маршрут ще раз трохи згодом.'}</p>`; }
 }
 
 /* ---------- розумний список речей ---------- */
@@ -217,7 +219,7 @@ function prunePacked() { const ks = Object.keys(S.packed); if (ks.length > 30) k
 /* ---------- калькулятор їжі й води ---------- */
 function waterCalc(o) {
   const act = o.walk ? 'walk' : o.mode === 'bike' ? 'bike' : 'car';
-  const t = o.temp == null ? 18 : o.temp; const hours = Math.max(1, Math.min(16, o.hours || 6)); const people = Math.max(1, Math.min(20, o.people || 1));
+  const t = o.temp == null ? seasonT(MONTH) : o.temp; const hours = Math.max(1, Math.min(16, o.hours || 6)); const people = Math.max(1, Math.min(20, o.people || 1));
   let rate = act === 'bike' ? 0.55 : act === 'walk' ? 0.5 : 0.22;
   if (t >= 28) rate += 0.3; else if (t >= 22) rate += 0.15; else if (t < 5) rate -= 0.12;
   const per = Math.ceil(Math.max(hours >= 4 ? 1 : 0.5, rate * hours) * 2) / 2;
@@ -227,6 +229,8 @@ function waterCalc(o) {
   return { act, per, total: Math.ceil(per * people * 2) / 2, kcal, snacks, hours, people, temp: t };
 }
 window.waterCalc = waterCalc;
+function seasonT(m) { return [-1, 1, 7, 14, 20, 23, 25, 25, 19, 12, 5, 0][(m || MONTH) - 1]; }
+window.seasonT = seasonT;
 const SNACK = ['бутерброд', 'банан', 'жменя горіхів', 'батончик', 'шматок сиру', 'сухофрукти', 'яблуко', 'печиво'];
 function snackList(n) { const out = {}; for (let i = 0; i < n; i++) { const s = SNACK[i % SNACK.length]; out[s] = (out[s] || 0) + 1; } return Object.entries(out).map(([s, c]) => c > 1 ? `${s} ×${c}` : s).join(', '); }
 window.snackList = snackList;
@@ -243,7 +247,7 @@ function calcHtml(o, id) {
 window.calcHtml = calcHtml;
 function wireCalc(box, o) {
   box.querySelectorAll('[data-cs]').forEach(b => b.onclick = () => { const k = b.dataset.cs; const d = +b.dataset.d; const lim = { people: [1, 20], hours: [1, 16], temp: [-20, 40] }[k];
-    o[k] = Math.max(lim[0], Math.min(lim[1], Math.round((o[k] == null ? 18 : o[k]) + d))); o.touched = true; vib(); const id = box.id; box.outerHTML = calcHtml(o, id); wireCalc($('#' + id), o); });
+    o[k] = Math.max(lim[0], Math.min(lim[1], Math.round((o[k] == null ? (k === 'temp' ? seasonT(MONTH) : 1) : o[k]) + d))); o.touched = true; vib(); const id = box.id; box.outerHTML = calcHtml(o, id); wireCalc($('#' + id), o); });
 }
 window.wireCalc = wireCalc;
 
@@ -444,7 +448,7 @@ function navTick(c) {
     if (tg.fin || NAVI.ti >= NAVI.targets.length - 1) { speak(tg.fin ? `Ти на місці: ${tg.name}. Маршрут завершено.` : `Ти на місці: ${tg.name}.`); stopNav(true); toast('Ти на місці'); return; }
     NAVI.ti++; const nx = NAVI.targets[NAVI.ti]; speak(`Ти біля точки ${tg.name}. Далі: ${nx.name}, ${kmSay(P2(pt, [nx.lat, nx.lon]) * 1.25)}.`); NAVI.said = {}; return;
   }
-  const marks = [10, 5, 2, 1, 0.5]; for (const m of marks) { const k = NAVI.ti + ':' + m; if (d <= m && d > m * 0.7 && !NAVI.said[k]) { NAVI.said[k] = 1; marks.forEach(x => { if (x > m) NAVI.said[NAVI.ti + ':' + x] = 1; }); speak(`До ${tg.name} ${kmSay(m === 0.5 ? d : m)}.`); break; } }
+  const marks = [10, 5, 2, 1, 0.5]; for (const m of marks) { const k = NAVI.ti + ':' + m; if (d <= m && d > m * 0.7 && !NAVI.said[k]) { NAVI.said[k] = 1; marks.forEach(x => { if (x > m) NAVI.said[NAVI.ti + ':' + x] = 1; }); speak(`${tg.name}: ще ${kmSay(m === 0.5 ? d : m)}.`); break; } }
   const S2 = NAVI.steps;
   if (S2.length) {
     let bi = NAVI.si, bd = 1e9; for (let i = NAVI.si; i < Math.min(S2.length, NAVI.si + 6); i++) { const dd = P2(pt, S2[i]); if (dd < bd) { bd = dd; bi = i; } }
@@ -527,7 +531,7 @@ renderMapAll = function () {
   }
   if (maps.all && !mapX) { mapX = true; maps.all.on('contextmenu', e => { vib(25); addSpot(e.latlng.lat, e.latlng.lng); }); }
   drawSpots();
-  if (navigator.onLine === false) toast('Без інтернету: мапа показує лише ділянки, які ти вже переглядав');
+  if (navigator.onLine === false && !window._offT) { window._offT = 1; toast('Без інтернету: мапа показує лише ділянки, які ти вже переглядав'); }
 };
 
 /* ---------- офлайн-мапа: скільки збережено ---------- */
