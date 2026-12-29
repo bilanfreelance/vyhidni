@@ -1464,8 +1464,8 @@ function renderProfile() {
   if ($('#p-hdel')) $('#p-hdel').onclick = () => { const old = S.homePt; S.homePt = null; F.from = S.profile.home; save(); renderProfile(); toast('Мітку дому прибрано', { label: 'Повернути', fn: () => { S.homePt = old; save(); renderProfile(); } }); };
   $('#p-hob').innerHTML = HMODE.map(h => `<button type="button" class="chip hc press" style="--hc:${HCOL[h.id]}" data-ph="${h.id}" aria-pressed="${S.hobbies.includes(h.id)}">${I(HOB[h.id].icon)}${h.title}</button>`).join('');
   $$('#p-hob [data-ph]').forEach(b => b.onclick = () => { const h = b.dataset.ph; const i = S.hobbies.indexOf(h); if (i >= 0) S.hobbies.splice(i, 1); else S.hobbies.push(h); b.setAttribute('aria-pressed', i < 0); save(); vib(); });
-  $('#about').innerHTML = `<p><b>Уже працює:</b> розбір побажання текстом, три варіанти маршруту, відстань дорогами, погода на вихідні, сезони, правові попередження, мапа, паспорт, безпечна поїздка й GPX.</p>
-   <p class="m sm">Планувальник поки працює на правилах прямо в телефоні, без мовної моделі. Демо-база: ${D.places.length} місць Волині й Закарпаття, координати орієнтовні. Твої дані зберігаються лише в цьому браузері.</p>
+  $('#about').innerHTML = `<p><b>Уже працює:</b> планувальник за побажанням, 20 готових маршрутів у колекціях, помічник-чат, відстань дорогами, погода й дощ по годинах, світловий день, речі й калькулятор води, голосові підказки й дорога додому, запис треку, грибні місця, паспорт і нагороди, GPX.</p>
+   <p class="m sm">Планувальник поки працює на правилах прямо в телефоні, без мовної моделі. Добірка: ${D.places.length} місць Волині, Рівненщини й Закарпаття, а довкола ще місця з OpenStreetMap. Частина координат орієнтовна. Твої дані зберігаються лише в цьому браузері.</p>
    <div class="grid2"><button class="btn sm ln press" id="p-ob">${I('spark')} Налаштування заново</button><button class="btn sm ln press" id="p-reset">${I('trash')} Стерти мої дані</button></div>`;
   $('#p-ob').onclick = () => onboarding();
   $('#p-reset').onclick = () => {

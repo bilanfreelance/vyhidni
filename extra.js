@@ -436,7 +436,7 @@ window.startNav = startNav;
 function stopNav(silent) { if (!NAVI) return; try { NAVI.line && maps.all && maps.all.removeLayer(NAVI.line); } catch (e) {} NAVI = null; if (!silent) toast('Навігацію завершено, запис треку триває'); renderRec(); }
 function navFromRoute(r, stops) {
   const st = routeStart(r);
-  const targets = stops.map(p => ({ lat: p.lat, lon: p.lon, name: p.name })).concat([{ lat: st.lat, lon: st.lon, name: st.id === 'home' || r.opts.pt ? (r.opts.pt ? r.opts.pt.name : 'Дім') : st.name, fin: true }]);
+  const AREA = { lake: 0.9, forest: 1, river: 1.2, mountain: 0.8, meadow: 0.8, fishing: 0.8 }; const targets = stops.map(p => ({ lat: p.lat, lon: p.lon, name: p.name, r: AREA[p.type] || 0 })).concat([{ lat: st.lat, lon: st.lon, name: st.id === 'home' || r.opts.pt ? (r.opts.pt ? r.opts.pt.name : 'Дім') : st.name, fin: true }]);
   if (canSpeak() && !VOICE) toast('Українського голосу в телефоні не знайшов, буде голос за замовчуванням');
   startNav({ title: r.name || 'Маршрут', geom: r.geom, steps: r.steps || [], targets });
   if (!r.geom) setTimeout(() => toast('Лінію доріг ще не отримав, веду за точками маршруту'), 2600);
@@ -445,13 +445,13 @@ function navTick(c) {
   if (!NAVI || !c) return; const pt = [c.latitude, c.longitude]; const acc = c.accuracy || 30; NAVI.last = pt;
   const tg = NAVI.targets[NAVI.ti]; if (!tg) return;
   const d = P2(pt, [tg.lat, tg.lon]);
-  const near = Math.max(0.06, Math.min(0.15, acc / 1000 + 0.04));
+  const near = Math.max(tg.r || 0, Math.max(0.06, Math.min(0.15, acc / 1000 + 0.04)));
   if (d <= near) {
     vib([40, 60, 40]);
     if (tg.fin || NAVI.ti >= NAVI.targets.length - 1) { speak(tg.fin ? `Ти на місці: ${tg.name}. Маршрут завершено.` : `Ти на місці: ${tg.name}.`); stopNav(true); toast('Ти на місці'); return; }
     NAVI.ti++; const nx = NAVI.targets[NAVI.ti]; speak(`Ти біля точки ${tg.name}. Далі: ${nx.name}, ${kmSay(P2(pt, [nx.lat, nx.lon]) * 1.25)}.`); NAVI.said = {}; return;
   }
-  const marks = [10, 5, 2, 1, 0.5]; for (const m of marks) { const k = NAVI.ti + ':' + m; if (d <= m && d > m * 0.7 && !NAVI.said[k]) { NAVI.said[k] = 1; marks.forEach(x => { if (x > m) NAVI.said[NAVI.ti + ':' + x] = 1; }); speak(`${tg.name}: ще ${kmSay(m === 0.5 ? d : m)}.`); break; } }
+  const marks = [10, 5, 2, 1, 0.5].filter(m => m > (tg.r || 0) * 1.2); for (const m of marks) { const k = NAVI.ti + ':' + m; if (d <= m && d > m * 0.7 && !NAVI.said[k]) { NAVI.said[k] = 1; marks.forEach(x => { if (x > m) NAVI.said[NAVI.ti + ':' + x] = 1; }); speak(`${tg.name}: ще ${kmSay(m === 0.5 ? d : m)}.`); break; } }
   const S2 = NAVI.steps;
   if (S2.length) {
     let bi = NAVI.si, bd = 1e9; for (let i = NAVI.si; i < Math.min(S2.length, NAVI.si + 6); i++) { const dd = P2(pt, S2[i]); if (dd < bd) { bd = dd; bi = i; } }
@@ -558,7 +558,7 @@ renderProfile = function () {
    <div class="card stack" id="p-off"><p class="sm">Мапа зберігається в телефоні тільки там, де ти вже її переглядав. Щоб мати ділянку без інтернету, наблизь і прогорни її вдома. Інші місця без мережі будуть сірими.</p><p class="sm m" id="p-offn">Рахую…</p><button class="btn sm ln press" id="p-offc">${I('trash')} Очистити збережену мапу</button></div>`;
   $('#p-voice').onclick = () => { S.voiceOn = !S.voiceOn; save(); $('#p-voice').setAttribute('aria-pressed', S.voiceOn); vib(); };
   if ($('#p-vtest')) $('#p-vtest').onclick = () => speak('Привіт! Через двісті метрів поверни праворуч.', true);
-  tileStats().then(s => { const el = $('#p-offn'); if (!el) return; el.textContent = s ? (s.n ? `Збережено ${kmW(s.n)} ${plural(s.n, 'фрагмент', 'фрагменти', 'фрагментів')} мапи${s.mb ? `, застосунок займає близько ${Math.round(s.mb)} МБ` : ''}.` : 'Поки нічого не збережено.') : 'Браузер не дає порахувати збережене.'; });
+  tileStats().then(s => { const el = $('#p-offn'); if (!el) return; el.textContent = s ? (s.n ? `Збережено ${kmW(s.n)} ${plural(s.n, 'фрагмент', 'фрагменти', 'фрагментів')} мапи.` : 'Поки нічого не збережено.') : 'Браузер не дає порахувати збережене.'; });
   $('#p-offc').onclick = async () => { try { await caches.delete('vyhidni-tiles'); toast('Збережену мапу очищено'); } catch (e) { toast('Не вдалося очистити'); } renderProfile(); };
 };
 
