@@ -250,7 +250,7 @@ H.ready = e => {
   if (!show_.length) return { h: P_('Більше готових маршрутів під ці умови немає.') + btn('Усі готові маршрути', 'routes', 'map'), chips: ['Легкі маршрути', 'Велосипедні маршрути', 'Куди поїхати?'] };
   return { h: P_(`${pg ? 'Ще' : 'Ось'} готові маршрути${desc ? ' ' + esc(desc) : ''}, спершу ті, що в сезоні й ближче до ${esc(homeName())}:`) + readyCards(show_) + btn('Усі готові маршрути', 'routes', 'map'), chips: [CTX.more ? 'Покажи ще' : 'Легкі маршрути', 'Велосипедні маршрути', 'Колекція замків', 'Маршрути по гриби'] };
 };
-const TYPE_Q = [[/замок|замк|фортец|форт/, p => p.type === 'castle', 'замки'], [/озер/, p => p.type === 'lake', 'озера'], [/річк|річц/, p => p.type === 'river' || p.type === 'fishing', 'річки'], [/водоспад/, p => p.type === 'water', 'водоспади'], [/музе|садиб/, p => p.type === 'museum', 'музеї'], [/монастир|церкв|собор|храм|святин/, p => p.type === 'church', 'храми й монастирі'], [/ліс|пущ|бор/, p => p.type === 'forest', 'ліси'], [/гор[иау]|полонин|вершин|перевал/, p => p.type === 'mountain', 'гори й полонини'], [/терм(и|і|ал|ах)|басейн|гаряч/, p => p.hobbies.includes('warm'), 'термальні басейни'], [/пляж|купа/, p => p.hobbies.includes('swim'), 'місця для купання'], [/кемпінг|намет|ночівл/, p => p.hobbies.includes('camp') || p.type === 'camp', 'місця з наметом'], [/джерел|криниц/, p => p.type === 'spring', 'джерела'], [/оглядов|краєвид|панорам/, p => p.type === 'viewpoint' || p.hobbies.includes('views'), 'краєвиди']];
+const TYPE_Q = [[/темн[іеа] (місц|неб)|темне небо|для зір|зорі видно|де зорі/, p => p.hobbies.includes('stars'), 'темні місця для зір'], [/замок|замк|фортец|форт/, p => p.type === 'castle', 'замки'], [/озер/, p => p.type === 'lake', 'озера'], [/річк|річц/, p => p.type === 'river' || p.type === 'fishing', 'річки'], [/водоспад/, p => p.type === 'water', 'водоспади'], [/музе|садиб/, p => p.type === 'museum', 'музеї'], [/монастир|церкв|собор|храм|святин/, p => p.type === 'church', 'храми й монастирі'], [/ліс|пущ|бор/, p => p.type === 'forest', 'ліси'], [/гор[иау]|полонин|вершин|перевал/, p => p.type === 'mountain', 'гори й полонини'], [/терм(и|і|ал|ах)|басейн|гаряч/, p => p.hobbies.includes('warm'), 'термальні басейни'], [/пляж|купа/, p => p.hobbies.includes('swim'), 'місця для купання'], [/кемпінг|намет|ночівл/, p => p.hobbies.includes('camp') || p.type === 'camp', 'місця з наметом'], [/джерел|криниц/, p => p.type === 'spring', 'джерела'], [/оглядов|краєвид|панорам/, p => p.type === 'viewpoint' || p.hobbies.includes('views'), 'краєвиди']];
 H.places = e => {
   const t = e._t; const home = e.city ? ST[e.city] : e.at ? ST[e.at] : homeRef(); const q = TYPE_Q.find(([rx]) => rx.test(t));
   let L2 = allPlaces().filter(p => p && !p.generic);
@@ -281,7 +281,7 @@ H.distance = e => {
 H.season = e => {
   const m = e.month || MONTH; const now0 = m === MONTH; const hob = (e.hob || [])[0];
   if (hob === 'mushrooms') return H.mushrooms(e); if (hob === 'berries') return H.berries(e); if (hob === 'fishing') return H.fishing(e);
-  const items = (D.season[m] || []).map(s => s.t); const kw = w => w.toLowerCase().split(/\s+/).filter(x => x.length > 4).map(x => x.slice(0, 5)); const seen = new Set(items.flatMap(kw)); const tips = (TIPS[m] || []).map(x => x[0]).filter(x => !kw(x).some(k => seen.has(k))).slice(0, 2);
+  const items = (D.season[m] || []).map(s => s.t); const kw = w => w.toLowerCase().split(/\s+/).filter(x => x.length > 4).map(x => x.slice(0, 5)); const seen = new Set(items.flatMap(kw)); const tips = (TIPS[m] || []).filter(x => m !== MONTH || tipOk(x[0])).map(x => x[0]).filter(x => !kw(x).some(k => seen.has(k))).slice(0, 2);
   const rr = D.routes.filter(r => r.months.includes(m)).slice(0, 2);
   return { h: P_(`${now0 ? 'Зараз, у ' + MONTHS_IN[m - 1] : 'У ' + MONTHS_IN[m - 1]}, саме час для такого: ${esc(items.concat(tips).slice(0, 5).join('; ').toLowerCase())}.`) + (rr.length ? P_('Готові маршрути на цю пору:') + readyCards(rr) : ''), chips: ['Коли білі гриби?', 'Коли нерест?', 'Коли чорниці?', 'Порада сезону'] };
 };
@@ -384,7 +384,7 @@ H.bike0 = () => ({ h: P_('Перед поїздкою: накачай шини �
 H.region = e => { const reg = e.region || 'volyn'; const name = { volyn: 'Волинь', zak: 'Закарпаття', centre: 'Рівненщина' }[reg]; const pl = D.places.filter(p => p.region === reg).filter(inSeason).slice(0, 3); const rr = pickReady({ region: reg }, 2);
   const intro = { volyn: 'Озера Шацька, поліські ліси з грибами й ягодами, замки Луцька й Олики, тихі ґрунтові дороги для велосипеда.', zak: 'Полонини й водоспади, Синевир, замки, терми Берегового, найвищі вершини України.', centre: 'Замки й фортеці Дубна, Острога й Тараканова, Тунель кохання біля Клевані.' }[reg];
   return { h: P_(`<b>${name}.</b> ${intro}`) + (pl.length ? P_('Зараз у сезоні:') + placeCards(pl) : '') + (rr.length ? P_('Готові маршрути:') + readyCards(rr) : ''), chips: ['Погода там', 'Куди поїхати?'] }; };
-H.tip = () => { const list = TIPS[MONTH] || []; const t = list[Math.floor(Math.random() * list.length)]; const rr = pickReady({}, 2); const w = HWX && wxDayOf(nextWeekend().sat);
+H.tip = () => { const list = (TIPS[MONTH] || []).filter(x => tipOk(x[0])); CTX.tipI = CTX.tipI == null ? Math.floor(Math.random() * 4) : CTX.tipI + 1; const t = list.length ? list[CTX.tipI % list.length] : null; const rr = pickReady({}, 2); const w = HWX && wxDayOf(nextWeekend().sat);
   return { h: (t ? `<p><b>${esc(t[0])}.</b> ${esc(t[1])}</p>` : '') + (w ? P_(`На суботу ${Math.round(w.tmin)}…${Math.round(w.tmax)}°, ${rideVerdict(w).t.toLowerCase()}.`) : '') + P_('Кілька ідей на вихідні:') + readyCards(rr) + btn('Ідеї зі свайпами', 'go:ideas', 'spark'), chips: ['Ще порада', 'Куди поїхати?', 'Погода на вихідні'] }; };
 H.more = () => { if (CTX.last && CTX.more) { CTX.page = (CTX.page || 0) + 1; return run(CTX.last, Object.assign({}, CTX.ent, { _t: CTX.ent._t || '', _T: CTX.ent._T || [] }), true); } if (CTX.last === 'joke') return H.joke(); if (CTX.last === 'tip') return H.tip(); return { h: P_(CTX.last ? 'Більше варіантів на це запитання не маю. Спробуй уточнити або обери інше:' : 'Що саме показати ще?'), chips: ['Готові маршрути', 'Цікаві місця поруч', 'Куди поїхати?'] }; };
 H.fallback = (e, top) => {
@@ -417,8 +417,9 @@ async function answer(text) {
   const prepFollow = (!best || best.s < 2.5) && T.length <= 3 && /^(з|для|на|в|у|без|а)$/.test(T[0] || '') && ['pack', 'food', 'weather', 'sun', 'ready', 'distance'].includes(CTX.last);
   if (prepFollow) return run(CTX.last, Object.assign({}, CTX.ent, pickNew(e), { _t: t, _T: T, rainQ: e.rainQ }));
   const followish = T.length <= 4 && /^(а|і|ну|ще|та)$/.test(T[0] || '');
-  if (followish && CTX.last && FOLLOW.has(CTX.last) && (!best || best.s < 2.5 || best.id === 'more')) {
+  if (followish && CTX.last && FOLLOW.has(CTX.last) && (!best || best.s < 2 || best.id === 'more')) {
     if (best && best.id === 'more') return H.more() || run(CTX.last, Object.assign({}, CTX.ent, e, pickNew(e)));
+    if (e.days && !['weather', 'sun', 'stars', 'plan', 'food', 'pack'].includes(CTX.last)) return run('weather', Object.assign({}, pickNew(e), { place: CTX.ent.place, _t: t, _T: T }));
     return run(CTX.last, Object.assign({}, CTX.ent, pickNew(e), { _t: t, _T: T, rainQ: e.rainQ }));
   }
   if (!best || best.s < 1) {
@@ -498,7 +499,7 @@ document.addEventListener('click', e => {
 const CHIP_ACT = { 'Режим «Зорі»': () => openHobby('stars'), 'Режим «Гриби»': () => openHobby('mushrooms'), 'Режим «Риба»': () => openHobby('fishing'), 'Режим «Ягоди»': () => openHobby('berries'), 'Відкрий мапу': () => show('map'), 'Відкрий профіль': () => show('profile'), 'Відкрий паспорт': () => show('passport'), 'Безпечна поїздка': null, 'Скласти маршрут': () => doAct('plan') };
 const strip2 = h => { const d = document.createElement('div'); d.innerHTML = h; d.querySelectorAll('.ac-list,.ac-wxs,.ac-cal,.calc,.ac-btn,.ac-stat,.chips').forEach(x => x.remove()); return (d.textContent || '').replace(/\s+/g, ' ').trim(); };
 function bubble(m, anim) {
-  const el = document.createElement('div'); el.className = 'msg ' + (m.w === 'u' ? 'me' : 'bot') + (anim && !RM ? ' in' : '');
+  const el = document.createElement('div'); el.className = 'msg ' + (m.w === 'u' ? 'usr' : 'bot') + (anim && !RM ? ' in' : '');
   el.innerHTML = m.w === 'u' ? `<p>${esc(m.t)}</p>` : m.h;
   return el;
 }

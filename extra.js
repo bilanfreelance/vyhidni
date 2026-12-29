@@ -115,9 +115,12 @@ const TIPS = {
   12: [['Геміниди 13–14 грудня', 'Один із найрясніших зорепадів року, видно ввечері й уночі.', 'stars'], ['Терми серед зими', 'Термальні басейни Берегового: гаряча вода на морозі.', 'warm'], ['Короткий день', 'Плануй повернення до 15:30–16:00 і бери ліхтарі.', ''], ['Замки в мороз', 'Замки Рівненщини й Закарпаття підходять для зимових вихідних.', 'history']]
 };
 window.TIPS = TIPS;
+const MGEN = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+function tipOk(title) { const m = String(title).match(/(\d{1,2})(?:–(\d{1,2}))?\s+([а-яії]+)/); if (!m) return true; const mi = MGEN.indexOf(m[3]); if (mi < 0) return true; const d = new Date(); if (d.getMonth() !== mi) return true; return d.getDate() <= +(m[2] || m[1]) + 1; }
+window.tipOk = tipOk;
 let tipI = (new Date().getDate()) % 4;
 function renderTip() {
-  const el = $('#h-tip'); if (!el) return; const list = TIPS[MONTH] || []; if (!list.length) { el.innerHTML = ''; return; }
+  const el = $('#h-tip'); if (!el) return; const list = (TIPS[MONTH] || []).filter(x => tipOk(x[0])); if (!list.length) { el.innerHTML = ''; return; }
   const [t, d, h] = list[tipI % list.length];
   el.innerHTML = `<div class="tipc rv"><span class="tip-ic">${I(h && HOB[h] ? HOB[h].icon : 'spark', 2)}</span><div class="tip-b"><span class="sm tip-l">Порада на ${esc(MONTHS_N[MONTH - 1].toLowerCase())} · ${tipI % list.length + 1}/${list.length}</span><b>${esc(t)}</b><p class="sm">${esc(d)}</p></div><button class="ibtn press tip-n" aria-label="Наступна порада">${I('next')}</button></div>`;
   el.querySelector('.tip-n').onclick = e => { e.stopPropagation(); tipI++; vib(); renderTip(); };

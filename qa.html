@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><title>QA</title>
+<style>body{margin:0;display:flex;gap:14px;padding:10px;background:#888;font:12px sans-serif}div{display:flex;flex-direction:column;gap:4px;color:#fff}iframe{border:0;background:#fff;height:860px}</style></head>
+<body>
+<script>
+const p = new URLSearchParams(location.search); const h = p.get('h') || 'home'; const d = p.get('dark');
+[360, 390, 430].forEach(w => { const box = document.createElement('div'); box.innerHTML = `<b>${w}px</b><iframe width="${w}" src="./index.html?qa=${w}${d ? '&dark=1' : ''}#${h}"></iframe>`; document.body.appendChild(box); });
+</script>
+</body></html>
