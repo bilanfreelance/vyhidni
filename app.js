@@ -382,7 +382,7 @@ let phRun = 0; const phWait = [];
 function phQueue(fn) { return new Promise(res => { const go = async () => { phRun++; try { res(await fn()); } catch (e) { res(null); } phRun--; const n = phWait.shift(); if (n) n(); }; if (phRun < 3) go(); else phWait.push(go); }); }
 const phCredit = ph => `Фото: ${esc(ph.author)}, ${esc(ph.lic)}${ph.near ? ', зняте поруч' : ''}, <a href="${esc(ph.href)}" target="_blank" rel="noopener">Wikimedia Commons</a>`;
 function photoBox(p, h, extra) {
-  return `<div class="photo" data-ph="${p.id}" style="background:${TYPE_BG[p.type]};${h ? 'height:' + h + 'px' : ''}"><span style="opacity:.85">${I(TYPE_ICON[p.type], 1.1).replace('class="i"', 'class="i" style="width:56px;height:56px"')}</span>${extra || ''}</div>`;
+  return `<div class="photo" data-ph="${p.id}" style="background:${TYPE_BG[p.type]};${h ? 'height:' + h + 'px' : ''}"><span class="ph-ic" style="opacity:.85">${I(TYPE_ICON[p.type], 1.1).replace('class="i"', 'class="i" style="width:56px;height:56px"')}</span>${extra || ''}</div>`;
 }
 function fillPhotos(root) {
   (root || document).querySelectorAll('.photo[data-ph]:not([data-done])').forEach(box => {
