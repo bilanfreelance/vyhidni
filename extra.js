@@ -226,7 +226,7 @@ function waterCalc(o) {
   let rate = act === 'bike' ? 0.55 : act === 'walk' ? 0.5 : 0.22;
   if (t >= 28) rate += 0.3; else if (t >= 22) rate += 0.15; else if (t < 5) rate -= 0.12;
   const per = Math.ceil(Math.max(hours >= 4 ? 1 : 0.5, rate * hours) * 2) / 2;
-  const kph = act === 'bike' ? 420 : act === 'walk' ? 300 : 70; const activeShare = act === 'car' ? 0.4 : 0.75;
+  const kph = act === 'bike' ? 420 : act === 'walk' ? 300 : 120; const activeShare = act === 'car' ? 0.5 : 0.75;
   const kcal = Math.round(kph * hours * activeShare / 50) * 50;
   const snacks = Math.max(1, Math.round(kcal / 250));
   return { act, per, total: Math.ceil(per * people * 2) / 2, kcal, snacks, hours, people, temp: t };
@@ -271,9 +271,9 @@ renderRouteBody = function (first) {
   const dk = body.querySelector('.card.dk .grid2');
   if (dk && !$('#r-voice')) { const b = document.createElement('button'); b.className = 'btn press vbtn'; b.id = 'r-voice'; b.innerHTML = `${I('nav')} Вести голосом`; dk.after(b); b.onclick = () => navFromRoute(r, stops); }
   const wx = $('#wx');
-  if (wx && !$('#r-sun')) { wx.insertAdjacentHTML('afterend', sunCard(r, stops) + `<div class="sec"><h2>Дощ по годинах</h2><span class="m sm">уздовж маршруту</span></div><div class="card rainc" id="r-rain"><div class="skel" style="height:90px"></div></div>`); loadRain(r, stops); }
+  if (wx && !$('#r-sun')) { wx.insertAdjacentHTML('afterend', sunCard(r, stops) + `<div class="sec"><h2>Дощ по годинах</h2><span class="m sm">по маршруту</span></div><div class="card rainc" id="r-rain"><div class="skel" style="height:90px"></div></div>`); loadRain(r, stops); }
   const h2 = [...body.querySelectorAll('.sec h2')].find(h => h.textContent === 'Що взяти');
-  if (h2) { const sec = h2.parentElement; sec.innerHTML = `<h2>Що взяти</h2><span class="m sm">з урахуванням погоди</span>`; const card = sec.nextElementSibling; card.id = 'r-pack'; paintPack(r, stops);
+  if (h2) { const sec = h2.parentElement; sec.innerHTML = `<h2>Що взяти</h2><span class="m sm">за погодою</span>`; const card = sec.nextElementSibling; card.id = 'r-pack'; paintPack(r, stops);
     const tp = tripPlan(r); const w = RAIN[r.id]; const o = { mode: r.opts.mode, walk: r.ready && RR[r.ready] && RR[r.ready].walk, hours: Math.round(tp.perDay), temp: w ? Math.round(w.tmax) : null, people: 1 };
     CALC_O = o; card.insertAdjacentHTML('afterend', `<div class="sec"><h2>Їжа й вода</h2><span class="m sm">калькулятор</span></div><div class="card">${calcHtml(o, 'r-calc')}</div>`); wireCalc($('#r-calc'), o); }
 };
@@ -366,14 +366,14 @@ function monthCh() { const ts = trackStats(); return { goal: MCH[MONTH], km: ts.
 function checkBadges(quiet) {
   const first = !S.badges; S.badges = S.badges || {}; const fresh = [];
   BADGES.forEach(b => { const [c, g] = b.f(); if (c >= g && !S.badges[b.id]) { S.badges[b.id] = Date.now(); fresh.push(b); } });
-  const mc = monthCh(); const mk = 'm' + new Date().getFullYear() + '-' + MONTH; if (mc.km >= mc.goal && !S.badges[mk]) { S.badges[mk] = Date.now(); fresh.push({ t: `Виклик ${MONTHS_N[MONTH - 1].toLowerCase()}` }); }
+  const mc = monthCh(); const mk = 'm' + new Date().getFullYear() + '-' + MONTH; if (mc.km >= mc.goal && !S.badges[mk]) { S.badges[mk] = Date.now(); fresh.push({ t: `Виклик ${MONTHS[MONTH - 1]}` }); }
   if (fresh.length) { save(); if (!first && !quiet) { vib([20, 40, 20, 40]); toast(fresh.length > 1 ? `Нові нагороди: ${fresh.length}` : `Нова нагорода: ${fresh[0].t}`, { label: 'Глянути', fn: () => show('passport') }); } }
 }
 window.checkBadges = checkBadges;
 function badgesHtml() {
   const mc = monthCh(); const pct = Math.min(100, mc.km / mc.goal * 100); const got = BADGES.filter(b => S.badges && S.badges[b.id]).length;
   return `<div class="sec"><h2>Виклики й нагороди</h2><span class="m sm">${got}/${BADGES.length}</span></div>
-   <div class="card mch"><div class="row sp"><div><span class="sm tip-l">Виклик ${esc(MONTHS_N[MONTH - 1].toLowerCase())}</span><b style="display:block;font-size:18px;margin-top:2px">Наїзди ${mc.goal} км у треках</b></div><b class="mch-n">${mc.km < 10 ? mc.km.toFixed(1).replace('.', ',') : Math.round(mc.km)}<small>/${mc.goal}</small></b></div><div class="pbar" style="margin-top:12px"><i style="width:${pct}%"></i></div><p class="sm m" style="margin-top:8px">${pct >= 100 ? 'Виконано, так тримати.' : `Лишилось ${kmW(mc.goal - mc.km)} км до кінця місяця. Запиши трек на мапі.`}</p></div>
+   <div class="card mch"><div class="row sp"><div><span class="sm tip-l">Виклик ${esc(MONTHS[MONTH - 1])}</span><b style="display:block;font-size:18px;margin-top:2px">Наїзди ${mc.goal} км у треках</b></div><b class="mch-n">${mc.km < 10 ? mc.km.toFixed(1).replace('.', ',') : Math.round(mc.km)}<small>/${mc.goal}</small></b></div><div class="pbar" style="margin-top:12px"><i style="width:${pct}%"></i></div><p class="sm m" style="margin-top:8px">${pct >= 100 ? 'Виконано, так тримати.' : `Лишилось ${kmW(mc.goal - mc.km)} км до кінця місяця. Запиши трек на мапі.`}</p></div>
    <div class="badges">${BADGES.map(b => { const [c, g] = b.f(); const on = S.badges && S.badges[b.id]; return `<button type="button" class="bdg ${on ? 'on' : ''}" data-bdg="${b.id}"><span class="bdg-ic">${I(b.ic, 2)}</span><b>${esc(b.t)}</b>${on ? '<span class="sm">Отримано</span>' : `<span class="bdg-p"><i style="width:${Math.min(100, c / g * 100)}%"></i></span>`}</button>`; }).join('')}</div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-bdg]'); if (!b) return; const x = BADGES.find(y => y.id === b.dataset.bdg); if (!x) return; const [c, g] = x.f(); vib(); toast(`${x.t}: ${x.d}. ${S.badges && S.badges[x.id] ? 'Отримано.' : `Зараз ${g >= 50 ? kmW(c) : Math.min(c, g)} з ${g}.`}`); });
